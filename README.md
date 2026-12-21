@@ -18,12 +18,8 @@ The driver is still under development and isn't ready for everyday use yet👀.
 
 ## Goals
 
-- OpenGL 2.1 and OpenGL ES 2.0 through Mesa/Gallium
-- Native Wayland and Xorg support
-- Hardware-accelerated 2D and 3D
-- MSVDX video decoding through VA-API
-- Overlay2 with zero-copy video playback
-- Experimental Vulkan support
+1. Create a usable driver for gma500 and sgx544 (although the one in my private branch is already... um... it is...)
+2. Get them to manufacture more batteries for the Mini12 so I can buy one
 
 I'm also researching other PowerVR SGX GPUs, including the SGX544
 
