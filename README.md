@@ -1,15 +1,46 @@
-# Vitrail NG
+# Vitrail
 
-Vitrail NG is the next development line of **reMESA**, targeting Intel GMA 500 (Poulsbo) with PowerVR SGX535 on Linux. This branch is a documentation-only starting point. It does not contain an installable driver, release binaries, or firmware.
+Vitrail is an independent open-source graphics driver project for Intel GMA 500 (Poulsbo / PowerVR SGX535) on Linux.
 
-## Status
+I started this project because my Dell Inspiron Mini 12 is fucking awesome. 😄
 
-Hardware experiments on the Dell Inspiron Mini 12 have demonstrated limited 2D copies, selected 3D draws, MSVDX H.264 decoding, and Overlay2 video presentation. These are scoped results, not a stable release or proof of OpenGL 2.1, OpenGL ES 2.0, general Wayland acceleration, or game compatibility.
+Most of the development is done on my Samsung Galaxy Tab S7, and hardware testing is done on the Mini 12.
 
-The previous sources and history remain on [`legacy`](https://github.com/reMESA-devgroup/vitrail/tree/legacy).
+## Current status
 
-## Provenance
+**This repository is very (and I mean VERY) outdated.**
 
-- [Project and historical sources](PROVENANCE.md)
+The actual development is much further ahead than what you'll find here. I'm still organizing the code and preparing it for publication.
+
+Hardware-accelerated 2D copies, advanced 3D rendering, H.264 decoding and Overlay2 video presentation have already been demonstrated on real hardware.
+
+The driver is still under development and isn't ready for everyday use yet👀.
+
+## Goals
+
+- OpenGL 2.1 and OpenGL ES 2.0 through Mesa/Gallium
+- Native Wayland and Xorg support
+- Hardware-accelerated 2D and 3D
+- MSVDX video decoding through VA-API
+- Overlay2 with zero-copy video playback
+- Experimental Vulkan support
+
+I'm also researching other PowerVR SGX GPUs, including the SGX544
+
+## Documentation
+
+- [Project provenance](PROVENANCE.md)
 - [Mesa integration](MESA-PROVENANCE.md)
-- [MSVDX video decode and firmware boundary](MSVDX-PROVENANCE.md)
+- [MSVDX and firmware](MSVDX-PROVENANCE.md)
+
+## Special thanks
+
+- **ENO7Z (My tester)**
+- **Simon Fenney (Imagination Technologies)**
+- **Javi (Imagination Technologies)**
+
+And everyone who has helped, tested or shown interest in this project. I really appreciate it!
+
+If you own a GMA 500 device and want to help with testing, feel free to open an issue.
+
+Made in Brazil 🇧🇷
