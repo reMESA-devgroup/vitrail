@@ -19,7 +19,7 @@ The driver is still under development and isn't ready for everyday use yet👀.
 ## Goals
 
 1. Create a usable driver for gma500 and sgx544 (although the one in my private branch is already... um... it is...)
-2. Get them to manufacture more batteries for the Mini12 so I can buy one
+2. Get them to manufacture more batteries for the Mini12 so I can buy one (and thanks to the Bic Camera salesman at the Hamamatsu store in 2008 for selling the Mini12 back then) 
 
 I'm also researching other PowerVR SGX GPUs, including the SGX544
 
