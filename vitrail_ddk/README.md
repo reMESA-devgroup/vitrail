@@ -3,7 +3,18 @@
 I use **DDK** here to mean the development kit I intend to provide for people building their own drivers: public-source fact inventories, build recipes, command fixtures, compiler and resource tests, capture/replay tooling, and physical qualification procedures.
 
 > [!NOTE]
-> This folder currently contains the documentation entry point. The full kit, test tooling and research artifacts are not all published yet. The tree below is an intended design, not a description of an existing downloadable SDK.
+> This folder contains the reference entry point, extracted register/errata tables, a bounded USSE/PDS/command reference and host-only register arithmetic helpers. The complete SGX535 ISA, hardware command grammar, remaining test tooling and a qualified runtime are not all published or established. The larger tree below is an intended design.
+
+## Hardware reference
+
+- [Reference index](reference/README.md)
+- [USSE ISA](reference/USSE-ISA.md)
+- [PDS](reference/PDS.md)
+- [Registers and machine-readable table](reference/REGISTERS.md)
+- [Command streams](reference/COMMAND-STREAM.md)
+- [Hardware errata](reference/ERRATA.md)
+- [Implementation coverage](reference/COVERAGE.md)
+- [Pinned source manifest](reference/SOURCES.md)
 
 ## Developer map
 
