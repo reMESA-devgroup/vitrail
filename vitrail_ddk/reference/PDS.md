@@ -55,20 +55,6 @@ These describe **one historical carrier ABI** only. The alternate route is separ
 
 The earlier archived `vitrail_pds_structure.h` distinguishes CPU-side descriptor construction and numerical word classes from verified GPU instructions; it explicitly retains unknown/masked fields and symbolic relocations. I do not publish its binary-informed template as an independent PDS ISA reference.
 
-## Public comparative PDS instruction fields (SGX545, not SGX535)
-
-The [public MIT SGX545 PDS XML](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/mesa/src/sgx/pds/sgx_pds.xml), Copyright © 2026 Joseph Telaak, describes 32-bit instruction words and separate DATA records. It identifies the following move/dispatch field windows for that core:
-
-| Family | SGX545 field |
-| --- | --- |
-| MOVS | destination bits 4:0 |
-| MOVS | four two-bit selectors at bits 6:5, 8:7, 10:9 and 12:11 |
-| MOVS | pair index fields at bits 17:13 and 23:18 |
-| MOVS | class bits 31:30 = 0 |
-| HALT | low 24 bits zero, bit 27 set, high nibble 0xa |
-
-The same XML also specifies DOUTU, DOUTD, DOUTI and DOUTA data records in separate encode-only roots. The [PDS documentation](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/docs/PDS.md) is specific to SGX545. None of the above is a production SGX535 opcode table. Use it to formulate differences to verify, not to issue arbitrary words.
-
 ## Missing target-specific contracts
 
 - Confirm target instruction width and all opcode/predicate/condition bit meanings by independent qualified evidence.

@@ -6,7 +6,7 @@ tags: [usse, isa, shader, sgx535]
 
 **Target:** SGX535 revision 121. **Status:** partial; no claim of complete binary ISA coverage.
 
-I represent each eight-byte instruction as two 32-bit little-endian words, named L (low, first in memory) and H (high, second). This representation is used in the historical Vitrail target profiles, and the separate public SGX545 reference describes the same word representation for that other core. Bit labels L[n] and H[n] here are numeric bit positions within each word. Do not use the SGX545 opcode map as a universal SGX535 specification.
+I represent each eight-byte instruction as two 32-bit little-endian words, named L (low, first in memory) and H (high, second). This representation is used in the historical Vitrail target profiles. Bit labels L[n] and H[n] here are numeric bit positions within each word. All named profiles in this guide are explicitly scoped to SGX535.
 
 ```text
  byte offset:  0     1     2      3     4     5     6     7
@@ -53,10 +53,6 @@ The implementation emits the following numeric field contributions for its restr
 
 Fixed contributions in L include bits 31:30 = 3 for this selected profile; the bounded implementation accepts no arbitrary modifiers, predicates or additional flags. Matching dependency handling, program export and termination are separate. The profile's sample body occupies 16 bytes including its WDF; this is **not** a complete fragment shader, an independent binary encoding origin certificate, or a hardware execution admission path.
 
-### Independent adjacent-core comparison
-
-The MIT [SGX545 XML](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/mesa/src/sgx/isa/sgx.xml) identifies a sample-class opcode 0x1c and operand field windows corresponding to L[13:7], L[20:14], L[27:21], H[9:8] and H[11:10]. Some windows numerically agree with the historical target profile. The XML includes additional fields and conditions that are not established for SGX535. I keep the matching positions as hypotheses corroborated by another published specification, not proof that the complete encoding, footprint or semantics transfers.
-
 ### Scalar move carrier (R110-HOST)
 
 The archived `vitrail_native_static_pds.c` recognizes a selected six-component vertex-copy carrier from its internal compiler. In its exact restricted checks:
@@ -66,21 +62,7 @@ The archived `vitrail_native_static_pds.c` recognizes a selected six-component v
 - the selected H word is fixed `0x28811001`;
 - both source and destination are bounded to six canonical PA/output lanes in that specific carrier, with no repeated destination, and the tail is separately checked.
 
-This is documentation of an existing tagged historical implementation, not a statement of where its encoding was first derived. An independent implementer must verify the target form; it is not a general-purpose MOV or arbitrary bank encoder. The adjacent-core XML declares those two number field positions for its own move class, but additional bank, format, mask, predicate and scheduling bits require separate target validation.
-
-## Other-core instruction descriptions (SGX545 only)
-
-I refer to the following fields for building comparative tools and tests, **not** for admitting SGX535 instructions:
-
-| SGX545 reference family | Documented field examples |
-| --- | --- |
-| MOV | L[13:7] source number, L[27:21] destination number; H[1:0] destination bank, H[18] end, H[23] skip-invalid |
-| SMP | L[13:7] state number, L[20:14] coordinate number, L[27:21] destination number; H[0] DRC, H[9:8] LOD, H[11:10] dimension |
-| WDF | Other-instruction family, H[0] DRC; SGX545-specific fixed pattern in XML |
-| LIMM | Immediate load, split immediate fields; use the published XML definition |
-| FMAD / float ALU | Operand, format and repeat fields in the published XML; do not infer target support by mnemonic |
-
-Source: [MIT SGX545 instruction XML](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/mesa/src/sgx/isa/sgx.xml), Copyright © 2026 Joseph Telaak, and its [ISA documentation](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/docs/ISA.md). The reference names and fields above are a small comparison, not a copied XML implementation or a complete field table for this target.
+This is documentation of an existing tagged historical implementation, not a statement of where its encoding was first derived. An independent implementer must verify the target form; it is not a general-purpose MOV or arbitrary bank encoder. Additional bank, format, mask, predicate and scheduling bits require separate target validation.
 
 ## Implementation checklist for a real ISA encoder
 

@@ -11,7 +11,7 @@ I separate registers relative to the SGX register window from platform PCI confi
 
 ## Register dictionary
 
-The machine-readable [SGX535 register definitions](tables/sgx535-registers.csv) contain 617 numeric records: 71 apparent register-offset declarations, 544 field mask/shift declarations, and two constant declarations. They were parsed from the pinned GPLv2 [sgx535defs.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgx535defs.h), Git blob `66f216668a0b2f6c80e604d53b5683b821b3a1a0`.
+The machine-readable [SGX535 register definitions](tables/sgx535-registers.csv) contain 617 numeric records: 71 apparent register-offset declarations, 544 field mask/shift declarations, and two constant declarations. The 617 numeric definitions were independently re-generated from the pinned historical GPLv2 [sgx535defs.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgx535defs.h), Git blob `66f216668a0b2f6c80e604d53b5683b821b3a1a0`, imported in 2013. This is validation of the documentation table, not a claim that it was used in earlier development.
 
 The table preserves source line, definition name, value, and a longest-prefix register association for field names. A parent marked unresolved must be checked manually. It is not a complete register specification: expression macros, indexed fields, write-one-to-clear semantics, reset values, privilege, ordering and silicon-specific errata are outside this literal extraction.
 
@@ -76,7 +76,7 @@ For PDS_BASE, the Linux header declares address alignment shift 20 (1 MiB). Exac
 
 ## MMU structure from public headers
 
-The historical [sgxmmu.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgxmmu.h) describes 4 KiB pages (shift 12), 10-bit directory and page-table indices, directory mask 0xffc00000 and table mask 0x003ff000. For the ordinary nonextended address configuration its PDE/PTE address mask is 0xfffff000. The conditional wide-address forms differ and must not be mixed. PTE flags exposed by the header include valid, write-only, read-only, cache-consistent and EDM protection.
+The historical [sgxmmu.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgxmmu.h) describes 4 KiB pages (shift 12), 10-bit directory and page-table indices, directory mask 0xffc00000 and table mask 0x003ff000. For the ordinary nonextended address configuration its PDE/PTE address mask is 0xfffff000. The conditional wide-address forms differ and must not be mixed. PTE flags exposed by the header include valid, write-only, read-only, cache-consistent and EDM protection.
 
 These are field facts, not a mapping algorithm for every device. See Linux [mmu.c](https://github.com/torvalds/linux/blob/v5.10/drivers/gpu/drm/gma500/mmu.c) and [gtt.c](https://github.com/torvalds/linux/blob/v5.10/drivers/gpu/drm/gma500/gtt.c) for historical platform implementation. The kernel remains responsible for using only mappings owned by the correct DRM context and for retaining them until all accesses stop.
 

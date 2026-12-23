@@ -1,6 +1,6 @@
 # Source manifest and evidence policy
 
-I record this reference independently of Vitrail's historical general provenance, which is preserved at [PROVENANCE.md](../../PROVENANCE.md). The hardware target is SGX535 rev121. The fact database is incremental: no unknown field is silently promoted.
+I record this reference independently of Vitrail's historical general provenance, which is preserved at [PROVENANCE.md](../../PROVENANCE.md). Sources cited here attest to this documentation review; their inclusion does not establish that they were used to develop the original driver. This reference contains only the target-specific material and historical public sources identified below, no imported third-party ISA or PDS implementation. The hardware target is SGX535 rev121. The fact database is incremental: no unknown field is silently promoted.
 
 ## Evidence labels
 
@@ -11,7 +11,6 @@ I record this reference independently of Vitrail's historical general provenance
 | CROSS | Identical same-name numerical definition in both of the above sources. Not proof of a legal write sequence. |
 | R110-HOST | Archived Vitrail R110 implementation or its documented host-side contract, not a public ISA specification or new physical validation. |
 | HISTORICAL | Earlier reported target evidence; includes author recollection or retained test notes; cite exact scope, not a new test. |
-| OTHER-CORE | A published reference for another SGX5xx core. Do not treat it as an SGX535 encoding. |
 | UNKNOWN | Not established by the reviewed material. No raw encoding or runtime admission. |
 
 ## Primary reviewed source files
@@ -33,29 +32,18 @@ Repository: [Linux v5.10 GMA500](https://github.com/torvalds/linux/tree/v5.10/dr
 
 ### Historical SGX kernel headers (GPL version 2)
 
-Original copyright: **Imagination Technologies Ltd.** The inspected files explicitly state GNU GPL version 2. They were obtained from the pinned public source mirror below because the recorded TI cgit endpoints could not be re-opened in this review. The mirror is not evidence of the exact historic TI revision used for any older Vitrail work. I retain the source copyright and GPL designation for extracted register tables.
+Original copyright: **Imagination Technologies Ltd.** The inspected files explicitly state GNU GPL version 2. I independently re-verified the register and errata definitions against the historical Cedarview kernel 1.0.3 source import dated 17 February 2013, preserved in the public openpvrsgx kernel repository. The service implementation references below are pinned to their 23 May 2024 source import. These are historical vendor-source copies predating Vitrail; they are references for this documentation audit, not a claim about precisely which checkout was consulted in earlier Vitrail development. The recorded TI cgit endpoints could not be reopened. I retain the original source copyright and GPL designation for extracted register tables.
 
 | File | Git blob SHA |
 | --- | --- |
-| [sgx535defs.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgx535defs.h) | `66f216668a0b2f6c80e604d53b5683b821b3a1a0` |
-| [sgxerrata.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgxerrata.h) | `b698acc67dbead68347a09b235ddc01d3636352b` |
-| [sgxfeaturedefs.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgxfeaturedefs.h) | `6427e7e652387a99a53bf03040d60d1a9df67f52` |
-| [sgxmmu.h](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/hwdefs/sgxmmu.h) | `1b265f1d40134cebd2f614f589077ce175173e86` |
-| [sgxreset.c](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/devices/sgx/sgxreset.c) | `519783f9fac050c643867a451c8fe1d1bc924e9a` |
-| [sgxinit.c](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/kernel/src/services4/srvkm/devices/sgx/sgxinit.c) | `d75fcaba6bdb4ee1e1855a5c4585465444536cf0` |
+| [sgx535defs.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgx535defs.h) | `66f216668a0b2f6c80e604d53b5683b821b3a1a0` |
+| [sgxerrata.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgxerrata.h) | `b698acc67dbead68347a09b235ddc01d3636352b` |
+| [sgxfeaturedefs.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgxfeaturedefs.h) | `6427e7e652387a99a53bf03040d60d1a9df67f52` |
+| [sgxmmu.h](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/32658967d560ab3f0fa99de9a3411906593cb639/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/hwdefs/sgxmmu.h) | `1b265f1d40134cebd2f614f589077ce175173e86` |
+| [sgxreset.c](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/3f8cb21348dce9dea787e3cde787f35840171a15/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/devices/sgx/sgxreset.c) | `519783f9fac050c643867a451c8fe1d1bc924e9a` |
+| [sgxinit.c](https://github.com/openpvrsgx-devgroup/linux_openpvrsgx/blob/3f8cb21348dce9dea787e3cde787f35840171a15/drivers/gpu/drm/pvrsgx/1.7.862890/pvr/services4/srvkm/devices/sgx/sgxinit.c) | `bcfd564559221843c8d3cdf1bea65b0536bd1c35` |
 
 [GPL-2.0-only license text](../../LICENSES/GPL-2.0-only.txt). I do not relicense the extracted tables under the project's default MIT license.
-
-### Public adjacent-core instruction reference
-
-The following publicly published MIT-licensed XML instruction descriptions identify themselves as **SGX545**, not SGX535. They provide a comparison reference and specific field hypotheses to test separately. Original copyright © 2026 Joseph Telaak, retained as the source attribution; no XML implementation is copied into Vitrail by this documentation.
-
-| File | Blob SHA |
-| --- | --- |
-| [USSE XML](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/mesa/src/sgx/isa/sgx.xml) | `57e82c5a48b01d694ca3353b05b5c93bc857e95b` |
-| [PDS XML](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/mesa/src/sgx/pds/sgx_pds.xml) | `d8f94a36eb61621d0c1540c81865523712020e62` |
-
-The accompanying [ISA description](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/docs/ISA.md), [PDS description](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/docs/PDS.md) and [porting notes](https://github.com/The1TrueJoe/powervr_sgx/blob/ec4f94e7770d099fea65b79c906449dc98f112b5/docs/porting/isa.md) explain the comparator's methodology and target. Do not substitute nonmatching core data in a SGX535 driver.
 
 ### Vitrail historical R110 implementation
 
@@ -78,4 +66,4 @@ Historical decoder-assisted records are identified as such; I do not represent t
 
 ## Licensing of the DDK reference
 
-The register and errata tables are attributed to the public GPL source headers above, and retain that license designation. Adjacent-core descriptions are linked to their named MIT-licensed XML source. The project's own commentary is under the repository's default license where applicable. No claim of legal clearance, complete ISA equivalence, or complete command provenance follows from a table entry.
+The register and errata tables are attributed to the public GPL source headers above, and retain that license designation. The project's own commentary is under the repository's default license where applicable. No claim of legal clearance, complete ISA equivalence, or complete command provenance follows from a table entry.

@@ -12,8 +12,8 @@ I organize this as an implementation notebook: exact field references, the evide
 
 | Document | Purpose |
 | --- | --- |
-| [USSE ISA Reference](USSE-ISA.md) | Instruction representation, narrow historical MOV/SMP profiles, operand fields and adjacent-core comparison |
-| [PDS Reference](PDS.md) | Code/data/task separation, verified public launch registers, known historical fragment/vertex profiles and other-core field references |
+| [USSE ISA Reference](USSE-ISA.md) | Instruction representation, narrow historical MOV/SMP profiles, and operand fields |
+| [PDS Reference](PDS.md) | Code/data/task separation, verified public launch registers, known historical fragment/vertex profiles |
 | [Register Reference](REGISTERS.md) | Actual public SGX535 offset/mask/shift definitions with cross-checks and data table |
 | [Command Stream Reference](COMMAND-STREAM.md) | Exact R110 software metadata grammar, resource roles and boundaries of hardware command encoding |
 | [Hardware Errata](ERRATA.md) | Revision-specific published DDK flags and their observed software uses |
@@ -26,7 +26,7 @@ I organize this as an implementation notebook: exact field references, the evide
 A small [host-only launch register helper and fixture](helpers/README.md) is included. It uses the existing documented public-field arithmetic without issuing work.
 
 Machine-readable tables:
-- [SGX535 register and field definitions](tables/sgx535-registers.csv): 617 numeric definitions extracted from a GPL-licensed SGX535 header.
+- [SGX535 register and field definitions](tables/sgx535-registers.csv): 617 numeric definitions independently verified against the historical GPL-licensed SGX535 header in a 2013 vendor-source import.
 - [Linux v5.10 register cross-check](tables/linux-v5.10-registers.csv): 42 literal offsets and their same-name matches.
 - [Revision errata](tables/sgx535-errata.csv): revision-specific named flags, not proof of their electrical or architectural root causes.
 
