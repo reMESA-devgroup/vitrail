@@ -1,7 +1,57 @@
+---
+title: Building an independent MSVDX driver
+aliases:
+  - MSVDX Driver Handbook
+  - Poulsbo Video Driver Development
+tags:
+  - msvdx
+  - drm
+  - gallium
+  - vaapi
+  - driver-development
+  - reverse-engineering
+status: living-technical-handbook
+audience: independent-developers
+---
+
 # Building an independent MSVDX driver for Poulsbo
 
-**An implementation guide for developers of Vitrail-compatible backends**  
-Draft for review, 23 December 2026
+**A practical knowledge base for independent developers, students, and hardware researchers**  
+23 December 2026. Written to be read on GitHub or imported into Obsidian. It is not a Mesa submission document.
+
+> [!NOTE]
+> **Who this handbook is for:** I wrote this for anyone who wants to build their own MSVDX driver, whether as a standalone experiment, a distribution driver, or a Gallium backend. You do not need to be a Mesa contributor. For a separate discussion of Vitrail's development history, consult [MSVDX-METHODOLOGY.md](../MSVDX-METHODOLOGY.md) and [COMMAND-PROVENANCE.md](COMMAND-PROVENANCE.md).
+
+## Start here — map of knowledge
+
+- **First contact:** [Scope](#1-scope-and-starting-point) · [Sources](#2-sources-provenance-and-tools) · [Hardware glossary](#12-hardware-map-and-glossary)
+- **Design:** [Repository tree](#8-developer-repository-detailed-proposed-tree) · [Architecture](#4-architecture-and-lifetime) · [Kernel and memory](#14-kernel-job-and-resource-notes) · [Firmware and commands](#15-firmware-protocol-and-command-encoder-notes)
+- **Implement:** [Milestones](#5-implementation-milestones) · [Gallium video](#16-video-codec-and-surface-notes) · [Build and tooling](#9-tools-what-to-install-why-and-what-to-record) · [Build workflow](#10-build-workflow-with-isolation-and-evidence)
+- **Verify:** [Test laboratory](#17-validation-laboratory) · [Debugging map](#18-debugging-map) · [Evidence schemas](#11-minimal-reproducibility-schemas)
+- **Present:** [DMA-BUF and Overlay2](#19-prime-display-and-av-sync-notes) · [Performance](#g-throughput-and-av-timing)
+- **Ship:** [Release and packaging checklist](#20-first-release-checklist) · [Knowledge-base workflow](#21-how-i-maintain-the-notes)
+
+```mermaid
+flowchart TD
+  A[Hardware identification] --> B[Public sources and facts]
+  B --> C[Kernel discovery and UAPI]
+  B --> D[Firmware protocol]
+  C --> E[Memory and job validation]
+  D --> F[Command encoders]
+  E --> G[Bounded submission]
+  F --> G
+  G --> H[First NV12 output]
+  H --> I[Gallium and VA-API]
+  I --> J[Reference decode and isolation]
+  J --> K[DMA-BUF export]
+  K --> L[Overlay2 and retirement]
+  L --> M[Sustained playback]
+  J --> N[Independent release]
+  M --> N
+```
+
+> [!IMPORTANT]
+> These links are learning dependencies, not proof that each feature is implemented. My historical research and your independent implementation must remain distinguishable. Begin with observable, licensed facts and add support only when you have independently verified the corresponding behavior.
 
 ## 1. Scope and starting point
 
@@ -55,7 +105,7 @@ msvdx/
     results/              # raw logs, timestamps and frame hashes
 ```
 
-For upstream work these components should ultimately be integrated into the corresponding Linux DRM and Mesa source trees, not installed as conflicting parallel headers. Keep display and decode as different submissions and different validation series.
+For a driver built against Linux DRM and Mesa, these components can eventually be integrated into their corresponding source trees. An independent project may maintain its own repository and patch series. Avoid installing conflicting parallel headers. Keep display and decode as different submissions and different validation series.
 
 ## 4. Architecture and lifetime
 
@@ -186,11 +236,11 @@ If one synchronous decode per frame limits throughput, consider a bounded asynch
 | Display | Actual NV12 consumption, producer/consumer sync, verified retirement and sustained playback | Latch or screenshot only |
 | Upstream proposal | Reviewable source series, matching UAPI, exact source notices, accessible test evidence, explicit residual provenance uncertainties | A locally functional binary or a clean-room claim without records |
 
-For the first proposed release, I would keep the userspace backend, kernel patch series, public ABI mirror, test vectors and scripts together, with a reproducible build recipe, exact commit identities and known limitations. I would not bundle OEM driver binaries or firmware without a verified redistribution basis. I would submit the video-only series with a real VA-API consumer demonstrating the kernel interface, respecting the [DRM upstream review requirements](https://docs.kernel.org/gpu/drm-uapi.html#open-source-userspace-requirements). I would keep unqualified display or 3D support outside the proposed advertised capability set.
+For the first proposed release, I would keep the userspace backend, kernel patch series, public ABI mirror, test vectors and scripts together, with a reproducible build recipe, exact commit identities and known limitations. I would not bundle OEM driver binaries or firmware without a verified redistribution basis. I would ship a video-only series with a real VA-API consumer demonstrating the kernel interface. If you later choose to submit your driver upstream, consult the [DRM upstream review requirements](https://docs.kernel.org/gpu/drm-uapi.html#open-source-userspace-requirements). Upstream submission is optional and independent of this handbook. I would keep unqualified display or 3D support outside the proposed advertised capability set.
 
 ## 7. What I would do differently from the historical Vitrail development
 
-I would establish the provenance register and implementation boundary before coding. I would make the public licensed PSB corpus the primary source, keep hardware observation and implementation separate wherever restricted binary analysis is involved, avoid AI assistance for upstream-bound work until the maintainers clarify their policy, and preserve all source and test lineage. I would never call a new driver clean-room merely because it has different names, architecture, or uses independently generated tests.
+I would establish the provenance register and implementation boundary before coding. I would make the public licensed PSB corpus the primary source, keep hardware observation and implementation separate wherever restricted binary analysis is involved, keep independent implementation records, disclose AI assistance if used, and follow the applicable contribution policy if seeking upstream inclusion, and preserve all source and test lineage. I would never call a new driver clean-room merely because it has different names, architecture, or uses independently generated tests.
 
 I would use the same stage gates for both Vitrail and a separate new driver. The purpose of an independent implementation is to provide reviewable evidence of a correct and legitimately sourced interface, not to conceal its research history.
 
@@ -355,7 +405,7 @@ msvdx-independent/
     └── qemu-user.sh
 ```
 
-I would not duplicate the whole Linux or Mesa repository into a second source project for review. The `linux/` and `mesa/` paths above represent the exact placement of a proposed series. Keep source changes in versioned branches or ordered patches against pinned upstream revisions. Do not create a second public ABI merely to make this illustrative layout match existing Vitrail.
+I would keep the driver patch series and development notes separate from large upstream source snapshots unless a standalone fork is useful. The `linux/` and `mesa/` paths above represent the exact placement of a proposed series. Keep source changes in versioned branches or ordered patches against pinned upstream revisions. Do not create a second public ABI merely to make this illustrative layout match existing Vitrail.
 
 ### File-level contracts
 
@@ -546,6 +596,405 @@ Keep raw output, not just a summary row. Include the device and feature matrix s
 8. DMA-BUF export with exact per-plane metadata and consumer synchronization.
 9. Overlay2 KMS/display qualification including retirement.
 10. Throughput and A/V playback quantification.
-11. Expand profile/stream feature coverage and solicit upstream review.
+11. Expand profile/stream feature coverage and publish reproducible results. Upstream review is optional.
 
 I would not combine this sequence with SGX shader compilation, Vulkan, or browser graphics qualification. The decoder and its public interface can be reviewed on their own.
+
+
+---
+
+## 12. Hardware map and glossary
+
+**Note ID:** HW-000 · **Tags:** #hardware #poulsbo #msvdx
+
+Before writing commands, I distinguish the host CPU, the decoder, and the display controller. In Poulsbo, Intel GMA 500 is a platform identity, not a single instruction set. Do not infer MSVDX commands from SGX 3D shaders.
+
+| Term | What to learn | Typical mistake |
+| --- | --- | --- |
+| PCI function | Device ID, revision, BARs and interrupt routing | Assuming another SoC with MSVDX has the same registers |
+| MMIO | Host access to hardware registers | Treating every offset as safe to write |
+| MTX | Embedded controller running decoder firmware | Assuming the host can submit arbitrary MTX code as a video job |
+| VEC / entropy processing | Decoder front/back-end roles, bitstream state and codec control | Confusing encoded bitstream bytes with command-buffer bytes |
+| RENDEC | Register/decoder state-related command or context machinery; exact protocol is generation-specific | Copying field layouts from a different firmware without checking them |
+| LLDMA | Linked DMA descriptor mechanism | Assuming a descriptor is a raw host pointer |
+| GEM BO | Kernel-managed buffer object | Confusing a local GEM handle with a global address |
+| MMU/GTT | Hardware-address mapping and aperture | Passing userspace virtual addresses to the engine |
+| DPB | Decoded picture buffer; reference and reorder state | Treating every decoded picture as immediately presentable |
+| NV12 | 4:2:0 video layout with luma and interleaved chroma | Using visible width for row pitch without checking |
+| Fence | Completion/dependency object | Treating fence error as proof that DMA has stopped |
+| PRIME / DMA-BUF | Inter-process and cross-driver shared-buffer transport | Assuming sharing implies no copying or synchronization |
+| KMS / Overlay2 | Display presentation and plane access | Confusing a register latch with retirement |
+
+> [!WARNING]
+> Hardware blocks, firmware versions, addresses, command IDs and capability limits are separate contracts. I treat any unverified correspondence as a hypothesis. I do not take a register name from a header and automatically admit it through a kernel validator.
+
+**Related notes:** [Firmware](#15-firmware-protocol-and-command-encoder-notes), [Resource roles](#14-kernel-job-and-resource-notes), [Display](#19-prime-display-and-av-sync-notes).
+
+## 13. Research notebook: how I turn a hardware observation into a driver feature
+
+**Note ID:** RE-100 · **Tags:** #provenance #research #workflow
+
+I recommend creating one note per hardware contract before writing production code. A useful observation is not yet an implementation. I keep an explicit trail from the source to the hypothesis to the test to the commit.
+
+### Example note template
+
+```yaml
+---
+id: HW-EXAMPLE-001
+title: Decoder register write record
+tags: [hardware, encoder, hypothesis]
+device: "8086:8108"
+firmware: "exact hash required"
+status: unresolved
+source_kind: public-source
+source_revision: "full commit SHA"
+source_file: "path to original licensed source"
+reviewer: pending
+implementation_commit: null
+---
+```
+
+Each note should contain:
+
+- **Question:** What is the behavior I need to implement?
+- **Scope:** Device, firmware, kernel, userspace ABI and permitted source.
+- **Observation:** Raw bytes or trace excerpt from an authorized source, including context and limitations.
+- **Hypothesis:** What the field or operation might mean.
+- **Discriminator:** A bounded, independent test that would distinguish competing interpretations.
+- **Expected and actual:** Results including reference comparison, not just a success return.
+- **Conclusion:** Confirmed, partially supported, refuted, or unresolved.
+- **Links:** Other contracts on which this one depends, plus implementing and testing commits.
+- **Restrictions:** What must still remain disabled.
+
+> [!TIP]
+> Use plain Markdown links so they work both in GitHub and Obsidian. In Obsidian you may additionally create private backlinks and local aliases. Keep public artifacts free of proprietary dumps, private paths, credentials or unpublished firmware.
+
+### Evidence levels
+
+| Level | Meaning | May I claim hardware support? |
+| --- | --- | --- |
+| E0 | Assumption, unconfirmed source or reverse-engineering hypothesis | No |
+| E1 | Public licensed source correspondence for the identified generation or exact data | No |
+| E2 | Deterministic host serialization/validation fixture passed | No |
+| E3 | Same fixture passed on i386, including the real ABI layout | No |
+| E4 | Controlled physical job completed, matched to the correct fence | Only execution/completion observed |
+| E5 | Physical pixels and timestamps agree independently for the named stream | Qualified for that tested scope |
+| E6 | Repeated profiles, session isolation, timeout/recovery and memory lifetime pass | Qualified for the tested matrix |
+| E7 | Independent applications and long-running presentation pass | Usable within documented limits |
+
+For legal provenance, maintain a separate source status. E7 does not magically turn an unknown origin into licensed code.
+
+## 14. Kernel job and resource notes
+
+**Note ID:** KRN-200 · **Tags:** #kernel #gem #mmu #fence
+
+I start with a single in-flight decode job. I use a central job object with explicit ownership transitions. It captures every reference needed for decoding before admission, and owns the completion fence until a definite outcome. Below is a conceptual state machine, not a description of MTX firmware internals.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Constructed
+  Constructed --> Validated: verify immutable request
+  Constructed --> Rejected: invalid request
+  Validated --> Reserved: acquire resource ownership
+  Reserved --> Rejected: admission fails before issue
+  Reserved --> Issued: publish to device
+  Issued --> Completed: matching valid completion
+  Issued --> Failed: known error completion
+  Issued --> Uncertain: lost or ambiguous completion
+  Completed --> Retired: hardware access ended
+  Failed --> Retired: stopped access proven
+  Failed --> Quarantined: cannot prove access stopped
+  Uncertain --> Quarantined
+  Quarantined --> Retired: independently verified stop
+  Retired --> [*]
+  Rejected --> [*]
+```
+
+### Resource taxonomy
+
+| Role | Direction | Owner during execution |
+| --- | --- | --- |
+| Input bitstream | Decoder reads | Job; application cannot replace its active bytes |
+| Command BO | Firmware/engine reads | Job; immutable after validation, kernel patches only approved slots |
+| Reconstructed NV12 | Decoder writes | Producer job; external consumers wait for success |
+| Reference pictures | Decoder reads | Active decode job and DPB |
+| Colocated/reference state | Profile-specific | Internal driver object with verified extent |
+| VLC or probability table | Decoder reads | Driver-owned initialized immutable table |
+| DMA descriptors / context state | Firmware-defined | Job/internal allocation; no arbitrary addresses |
+| Display scanout reader | Display reads | Display plane until proven retirement |
+
+I use immutable snapshots or checked lifetimes, not a userspace promise that the bytes will remain untouched. The validated resource set, address ranges, CPU/device access directions, mappings, and actual command spans must agree.
+
+### Validation order
+
+1. Validate ioctl version, size, flags and reserved fields.
+2. Bound all counts before allocation or multiplication. Copy the userspace records into kernel-owned storage.
+3. Resolve handles under the correct DRM file; check roles, sizes, plane offsets, ranges and duplicate/conflicting usage.
+4. Acquire necessary reservation locks and dependencies. Treat shared readers and exclusive writers according to the selected kernel's documented `dma_resv` rules.
+5. Validate the complete immutable command stream: recognized opcode, length, allowed fields, placement and reference slots.
+6. Pin/map the exact authorized object ranges. Apply checked relocations without permitting user-selected physical addresses.
+7. Publish job identity and fence with no ambiguous lifetime transition.
+8. Observe correlated completion or contain an uncertain outcome; release resources only under the established retirement rule.
+
+The [Linux DMA-BUF documentation](https://docs.kernel.org/driver-api/dma-buf.html) describes the reservation/fence model, and [sync_file](https://docs.kernel.org/driver-api/sync_file.html) describes explicit fence FD transport. Check the documentation for the kernel version you build. Error paths are part of the interface, not an afterthought.
+
+### Unit tests before a hardware run
+
+| Test | Expected result |
+| --- | --- |
+| Count or byte-size overflow | Refused before allocation |
+| Invalid or foreign handle | Refused before mapping/issue |
+| Resource with insufficient range | Refused; no hardware submission |
+| Overlapping read/write roles without supported semantics | Refused |
+| Unknown opcode/flag or nonzero reserved field | Refused |
+| Relocation outside known field | Refused |
+| Context destroyed with active work | References retained until a proven terminal outcome |
+| Duplicate, stale, or mismatched completion | Never treated as the current job's success |
+| Timeout with unknown DMA state | No unsafe reuse; contained failure |
+
+### Inspecting a development target without writing registers
+
+I use read-only inventories first (commands are examples, not a promise that every system exposes the same paths):
+
+```sh
+lspci -nnk
+uname -r
+ls -l /dev/dri
+modinfo gma500_gfx
+cat /proc/sys/kernel/random/boot_id
+cat /proc/interrupts
+dmesg | grep -iE 'drm|gma500|msvdx|firmware'
+```
+
+Avoid reading or writing arbitrary MMIO through `/dev/mem`; build scoped, reviewable driver diagnostics for your own test kernel. Keep logs bounded and avoid exposing unrelated processes' memory or credentials.
+
+## 15. Firmware protocol and command encoder notes
+
+**Note ID:** CMD-300 · **Tags:** #firmware #mtx #rendec #encoder
+
+The firmware is a distinct executable and ABI. Pin the image's version, size and SHA-256, record its licensing basis, and separately record the exact hardware revision and firmware protocol used. I never assume that every firmware sharing a name uses the same transport.
+
+> [!IMPORTANT]
+> In Vitrail's historical development, I obtained the RENDEC encoding from analysis of the MSVDX firmware. The public PSB code also contains RENDEC-related operations, but I do not claim that those public routines were the original source of my exact encoding. I have not yet pinned the specific firmware image and instruction offsets for that derivation in the public ledger. An independent developer should reconstruct the relevant contract from acceptable sources and controlled observations instead of treating my experimental encoding as provenance-cleared. See [COMMAND-PROVENANCE.md](COMMAND-PROVENANCE.md).
+
+### Command families: separate the encoder from the state
+
+| Layer | Example responsibilities | What to record |
+| --- | --- | --- |
+| Host message wrapper | Job ID, size, context, flags, command-buffer location and completion association | Envelope revision; field widths and validation |
+| Slice control and input | Checked bitstream extent and slice control metadata | Slice/byte/bit units and alignment |
+| Frontend state | Profile, picture and slice controls | Register locations and bitfields under test |
+| Backend state | Reconstruction, references, weights, output controls | Reference-list and surface semantics |
+| Sequential/register-pair state records | RENDEC or equivalent verified encodings | Exact words, length formula, permitted register ranges |
+| VLC | Publicly licensed codebook and associated register/value data | Source revision, license notice and byte-for-byte tests |
+| LLDMA | Bound descriptor chain and approved addresses | Verified field units, termination and maximum length |
+| Relocations | Symbolic references to known resources | Role, source index, offset and checked range |
+
+Separate three byte streams in your logs: the video bitstream, the generated command records, and the firmware transport envelope. Separately record relocations before and after binding. Avoid exporting physical addresses or raw kernel memory in published logs.
+
+### Encoder design pattern (conceptual pseudocode)
+
+```text
+normalize_picture(verified_profile, api_picture, api_slice)
+    -> checked_picture_state OR explicit_unsupported
+
+encode_picture(checked_picture_state, qualified_field_contracts)
+    -> immutable_command_bytes + typed_relocation_requests
+    OR explicit_error
+
+validate_and_bind(immutable_command_bytes, typed_relocations, owner_resources)
+    -> validated_kernel_job OR pre_issue_error
+```
+
+Use fixed-width types, explicit little-endian encoding, capacity-before-write checks and a staging buffer. On failure, leave the old destination untouched. A fixture can deliberately test every length boundary without touching hardware.
+
+Do not publish raw firmware or its disassembly without permission. The reviewable artifacts are verified facts, licensed reference source, independently implemented encoders, synthetic fixtures, and evidence of their execution.
+
+## 16. Video codec and surface notes
+
+**Note ID:** VID-400 · **Tags:** #h264 #nv12 #gallium #vaapi
+
+I would begin with one fully supported H.264 subset rather than an advertised decoder that refuses arbitrary parts of a stream.
+
+### Implement an API-to-job boundary
+
+```mermaid
+sequenceDiagram
+  participant A as Application
+  participant V as VA frontend
+  participant C as Gallium codec
+  participant D as DRM kernel
+  participant H as MSVDX
+  A->>V: Picture and slice data
+  V->>C: Normalized API picture / bitstream
+  C->>C: Check profile and references
+  C->>D: Typed resources and encoded request
+  D->>D: Validate, map, relocate
+  D->>H: Issue qualifying job
+  H-->>D: Correlated completion status
+  D-->>C: Completion fence / error
+  C-->>V: Completed surface or error
+  V-->>A: Surface available after synchronization
+```
+
+The API picture parameters, slice data and DPB management must describe the same picture. Decode order and presentation order can differ. I would test the simplest Baseline I-frame first; then P-frame references, crop and padding; then consider other profiles only after independent qualification. A missing reference is an error, not a request to substitute a blank surface.
+
+### NV12 layout: worked example, not Poulsbo register values
+
+For a hypothetical **linear, tightly packed** 1280×720 NV12 allocation with both pitches equal to 1280 bytes, the luma extent is 921,600 bytes and the interleaved chroma extent is 460,800 bytes. Total: 1,382,400 bytes before additional alignment or padding.
+
+```text
+plane 0 (Y):  offset 0       pitch 1280  rows 720
+plane 1 (UV): offset 921600  pitch 1280  rows 360
+total bytes: 1382400
+```
+
+Real hardware allocations may use larger pitches, padded dimensions or different offsets/layouts. I track them explicitly; I do not derive a GPU plane address from visible size unless the layout contract proves that formula. Test plane padding, allocation bounds, crop, nonuniform luma and distinguishable chroma patterns. Incorrect U/V order can produce a plausible-looking but wrong frame.
+
+### Surface generation and references
+
+A VA surface ID is an API identifier. It may represent different allocations across generations. Keep a buffer generation, its producer fence, reference ownership and pending external readers independently. When a surface must be recycled, choose only storage that is no longer accessed by any decoder or display consumer.
+
+Useful invariants: decode result belongs to the submitted generation; a failed job never produces a successful image; pending references preserve decoder state; display retains its own lease; CPU readback waits for a successful producer and uses the actual plane pitch.
+
+## 17. Validation laboratory
+
+**Note ID:** QA-500 · **Tags:** #testing #physical #framehash
+
+Create a reproducible corpus from synthetic or otherwise redistributable media. For example, when FFmpeg includes libx264, the following is an illustrative generator for a tiny progressive H.264 constrained-baseline-oriented stream with no B pictures or CABAC; inspect the resulting stream rather than relying on command-line intent:
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=320x240:rate=30 -t 4 \
+  -pix_fmt yuv420p -c:v libx264 -profile:v baseline \
+  -x264-params "cabac=0:bframes=0:slices=1:keyint=30:min-keyint=30:scenecut=0" \
+  -f h264 baseline-320x240.h264
+ffprobe -v error -show_streams baseline-320x240.h264
+sha256sum baseline-320x240.h264
+```
+
+Check the encoder's actual SPS/PPS and slice count; FFprobe stream metadata alone does not prove every per-picture constraint. Use an independently licensed reference decoder. Compare NV12 bytes and presentation order; the raw elementary stream may not contain container PTS, so a separate timestamped fixture is needed to test real PTS behavior.
+
+Use the reference and VA-API framehash commands in [physical decoder qualification](#e-physical-decoder-qualification).
+
+| Stage | Representative fixtures | Evidence |
+| --- | --- | --- |
+| T00 | ABI and encoder host vectors | Exact bytes, guard regions, refused negatives |
+| T01 | Same under i386/QEMU | Target ABI; not video hardware |
+| T02 | One I picture, distinct chroma | Corresponding fence plus NV12 exact comparison |
+| T03 | One I followed by P pictures | Reference lifetime and reconstruction |
+| T04 | Padded/cropped dimensions | Correct plane layout and visible extent |
+| T05 | Long sequence | Per-frame hashes, PTS, job identity, memory accounting |
+| T06 | Close/reopen + concurrent clients | Isolation, allocation generation, no leaked ownership |
+| T07 | Expected refused request | No submission; correct error |
+| T08 | Controlled timeout laboratory | Error publication, retained ownership, known recovery state |
+| T09 | PRIME export | Plane offsets/pitches/modifier, producer/consumer synchronization |
+| T10 | Display retirement | Old buffer no longer fetched before reuse, continuous playback |
+
+Each run must be tied to exact source/build identity. Keep failures alongside successes. I measure time separately from correctness: a reference readback is useful for pixel verification but adds overhead and should not be reported as zero-copy performance.
+
+## 18. Debugging map
+
+**Note ID:** DBG-600 · **Tags:** #debug #trace #failure
+
+```mermaid
+flowchart TD
+  A[Application failure] --> B{VA backend recognized?}
+  B -- No --> C[DDI loading and ABI caps]
+  B -- Yes --> D{Request admitted?}
+  D -- No --> E[Validation, owner, resources, profile]
+  D -- Yes --> F{Hardware completion correlated?}
+  F -- No --> G[Transport, IRQ, timeout containment]
+  F -- Yes --> H{NV12 matches reference?}
+  H -- No --> I[Commands, references, layout, synchronization]
+  H -- Yes --> J{Display correct?}
+  J -- No --> K[Export, compositor, KMS, retirement]
+  J -- Yes --> L[Measure latency and stability]
+```
+
+| Symptom | First evidence I would collect | What not to assume |
+| --- | --- | --- |
+| `vainfo` cannot initialize | libva logs, actual loaded DDI, PCI ID, UAPI version/caps | Driver filename alone proves compatibility |
+| `EINVAL` / `ENOTSUP` before issue | Exact validation reason, profile, flags and bounds | Hardware execution failed |
+| `EBUSY` | Active owner, reservations, map and fence state | Lowering safety checks fixes the owner contract |
+| Fence timeout | Job ID, firmware ring state, interrupt logs, last verified ownership | Buffer can be freed just because time expired |
+| Completed but incorrect chroma | NV12 plane metadata, UV order, reference hashes, pitch | Display is necessarily at fault |
+| Correct NV12 but black window | PRIME export metadata, producer fence, plane/display state | Decoder command generator must be rewritten |
+| A/V drift | Input timebase, audio master clock, dropped/late frames, queue timing | Fixed audio offset fixes throughput |
+| Increasing RAM use | BO counts by role, live refs, fences, quarantine bytes, external leases | All retained buffers are leaks; retention after uncertain DMA is intentional |
+
+Suggested diagnostic artifacts: `caps.json`, `abi.txt`, sanitized command/relocation manifests, input and output hashes, timing events, `kernel.log`, reference decoder logs, and `README.md`. Keep the raw data private until the source/license and sensitive-data review is complete.
+
+## 19. PRIME, display and A/V sync notes
+
+**Note ID:** DSP-700 · **Tags:** #dma-buf #overlay2 #kms #latency
+
+```mermaid
+flowchart LR
+  A[Decode writer] -->|producer fence| B[NV12 GEM buffer]
+  B -->|DMA-BUF descriptor| C[Display consumer]
+  C --> D[Overlay plane latch]
+  D --> E[Independently proven fetch retirement]
+  E --> F[Buffer reusable]
+```
+
+I record **three independent conditions** for an old surface: the decode writer finished, every other reader finished, and display is confirmed no longer reading that allocation. An observed latch establishes neither the last condition nor successful sustained playback.
+
+In a simple two-surface experiment, buffer A may be scanned out while the decoder writes B. When B becomes the display source, A can only return to the reusable pool after its display ownership ends under a qualified rule. If DMA retirement is unknown, retain A and stop before resource exhaustion; do not silently use it again.
+
+For NV12 export I check: one or more objects as required by the actual layout, each plane's object index, offset and pitch, format, modifier, access rights, producer fence, generation and consumer lifetime. DMA-BUF export alone is not proof of no CPU copies in the full application path.
+
+### Timing event schema
+
+```text
+job_id, picture_id, surface_generation, pts,
+queued_ns, submit_ns, issued_ns, completion_ns, fence_ns,
+export_ns, consumer_acquire_ns, present_ns, old_retire_ns,
+audio_clock_ns, dropped, error
+```
+
+Use a monotonic clock for durations and a correctly converted stream timebase for PTS. Don't subtract wall-clock time from PTS without a common origin. Inspect p50/p95 and worst-case for each stage instead of conflating decode and presentation. For example, the time inside an ioctl may include waiting, validation, mapping and hardware processing: it cannot be equated to engine execution without further instrumentation.
+
+## 20. First release checklist
+
+**Note ID:** REL-800 · **Tags:** #release #packaging
+
+I would ship a small, honest decoder that people can use with a documented target environment. It does not need a completed 3D driver or an upstream merge.
+
+- [ ] Repository has a license inventory, notice file, provenance ledger and source/build pins.
+- [ ] Target hardware, exact kernel and firmware compatibility matrix, verified runtime limits.
+- [ ] Host and i386 tests pass; fixtures and commands can be reproduced offline.
+- [ ] Physical single-frame, reference sequence and long-run correctness evidence attached.
+- [ ] Client isolation and fault containment tested; no unknown DMA reuse.
+- [ ] Install instructions distinguish staging/test and deployment; reversible package and known-good recovery boot.
+- [ ] VA frontend detects correct driver; unsupported features are refused and not advertised.
+- [ ] PRIME/Overlay2 only advertised if its own validation and retirement evidence passes.
+- [ ] Firmware redistribution permission is independently established or users are directed to a permitted acquisition route.
+- [ ] Known problems, performance limits and how to submit a bug report are documented.
+
+A useful bug report includes the device PCI identity, driver/kernel/DDI/firmware versions, exact input file or reproducible generated fixture, capability output, expected/actual framehash and relevant error trace. Never ask ordinary users to dump arbitrary device memory as a first diagnostic step.
+
+## 21. How I maintain the notes
+
+**Note ID:** DOC-900 · **Tags:** #obsidian #documentation
+
+I use this handbook as a map of content. Each note is connected to its prerequisites, experiments, source and known limitations. If a register claim changes, update all notes that depend on it and link the commit establishing why. Do not silently overwrite the old experimental outcome.
+
+A local vault can mirror the documentation structure in section 8:
+
+```text
+MSVDX-Vault/
+  00 - Start Here.md
+  01 - Hardware/
+  02 - Public Sources/
+  03 - Firmware and Commands/
+  04 - DRM and Memory/
+  05 - Codec and Surfaces/
+  06 - Tests and Physical Evidence/
+  07 - Display and Performance/
+  08 - Releases/
+  99 - Unresolved/
+```
+
+The files and note IDs in this handbook are a suggested organization, not a claim that a separate vault has already been created. Open the Markdown file in Obsidian, where the front matter, callouts, internal heading links and Mermaid diagrams organize the material. The same document remains readable on GitHub. For private experimental notes, keep restricted material out of the public repository and the independent implementation corpus.
+
+My goal is for another developer to be able to start at the hardware facts, build a small driver, reproduce each stage of validation, and know exactly what still needs investigation, regardless of whether the driver is ever submitted to Mesa.
