@@ -71,6 +71,34 @@ This is MIT-licensed third-party data. It's not firmware, and I'm not claiming t
 
 The original Intel and Imagination Technologies attribution and permission notice are retained.
 
+### Comparing the old drivers with my implementation
+
+I also checked the VLC register table, not just the codebook. I built the command-generation code from [the published review snapshot](https://github.com/reMESA-devgroup/vitrail/commit/6dd696275d49c073970f736d9488fde661bd48ec) and compared the bytes it produced against two historical drivers:
+
+| Data | Dell `psb_drv_video.so` | Cisco Cius `pvr_drv_video.so` |
+| --- | --- | --- |
+| 22 register/value pairs (176 bytes) | 176/176, offset `0x22000` | 176/176, offset `0x487e0` |
+| 520 VLC words (1,040 bytes) | 1,040/1,040, offset `0x220c0` | 1,040/1,040, offset `0x488c0` |
+
+That's **1,216 bytes matching exactly** in both binaries. I reconstructed the same bytes independently using the MIT-licensed `psb_H264.c` table and public register headers. The SHA-256 of the combined bytes (without the command header) is:
+
+`897054ff3dafb268cc0ea5384e7243cfd2408c6d0da11af9d0dc25a8e92652b0`
+
+I also matched 12 register offsets against the public headers, including the FE/BE H.264 controls, VLC table base, weighted factors and MTX CDMAT. The public `REGISTER_OFFSET` macro describes the same `0x04800000` address tag.
+
+- [msvdx_defs.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_defs.h)
+- [msvdx_offsets.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_offsets.h)
+- [msvdx_vec_reg_io2.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_vec_reg_io2.h)
+- [msvdx_vec_h264_reg_io2.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_vec_h264_reg_io2.h)
+- [msvdx_cmds_io2.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_cmds_io2.h)
+- [msvdx_mtx_reg_io2.h](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/hwdefs/msvdx_mtx_reg_io2.h)
+
+I used both the public PSB/MRST implementation and observations from the historical driver binaries during development. The public source independently accounts for these specific values and their address format; I don't need to distribute the binaries or their disassembly to document that.
+
+Both host review tests passed. I did not execute the old drivers or submit these tests to the hardware. This is evidence for the origin of these particular data structures and register values, not a claim that every command template or function in my driver has been independently audited.
+
+For the command generators and the remaining checks, see [COMMAND-PROVENANCE.md](vitrail_vc/COMMAND-PROVENANCE.md).
+
 ## Reviewed source snapshots
 
 The experimental Render Recycle source snapshot:
@@ -112,6 +140,17 @@ Neither the original shared object nor the Dell OEM packages are needed to build
 I'm not publishing Dell or Intel OEM implementation code or disassembly here
 
 I don't have a separate generic Intel Windows 7 driver package to list as a source.
+
+
+### Cisco Cius pvr_drv_video.so
+
+I also used the historical Cisco Cius video driver as a comparison reference. The tested `pvr_drv_video.so` is an i386 ELF shared object from the Cisco Cius 9.2(2)-49 package.
+
+SHA-256:
+
+`26131be781dcc2587ffafd6246ae0517854fae7fcd78897da591e831c71c2ddc`
+
+The VLC codebook and tagged register pairs matched the Poulsbo binary and the public-source reconstruction above. I am not claiming that the Cius driver is interchangeable with the Mini's driver, or that its other command sequences are identical. I am not distributing this binary.
 
 ## MSVDX firmware
 
