@@ -10,7 +10,7 @@ Most of the development is done on my Samsung Galaxy Tab S7, and hardware testin
 
 **This repository is very (and I mean VERY) outdated.**
 
-The actual development is much further ahead than what you'll find here. I'm still organizing the code and preparing it for publication.
+The actual development is further ahead than what you'll find here. This branch now contains reviewable selections for 3D, kernel ownership, UAPI and video, plus the DDK architecture and guides. They are not the full runtime or a standalone build.
 
 Hardware-accelerated 2D copies, advanced 3D rendering, H.264 decoding and Overlay2 video presentation have already been demonstrated on real hardware.
 
@@ -24,6 +24,13 @@ The driver is still under development and isn't ready for everyday use yet👀.
 I'm also researching other PowerVR SGX GPUs, including the SGX544
 
 ## Documentation
+
+- [Build and integration status](BUILD.md)
+- [Testing and qualification](TESTING.md)
+- [Selected R110 source snapshot](SOURCE-SNAPSHOT.md)
+- [Contributing](CONTRIBUTING.md)
+- [License and notices](NOTICE.md)
+- [Security and private reporting](SECURITY.md)
 
 - [Architecture and data flow diagrams](ARCHITECTURE-DFD.md)
 - [Building an independent SGX535 driver](vitrail-3D/BUILDING-AN-SGX-DRIVER.md)

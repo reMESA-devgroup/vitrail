@@ -1,0 +1,19 @@
+name: Portable review smoke tests
+on:
+  push:
+    paths:
+      - 'vitrail-3D/review/**'
+      - '.github/workflows/review-smoke.yml'
+  pull_request:
+    paths:
+      - 'vitrail-3D/review/**'
+      - '.github/workflows/review-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  host-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run portable 3D review fixtures (no GPU)
+        run: sh vitrail-3D/review/check-review.sh
