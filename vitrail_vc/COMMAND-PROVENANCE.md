@@ -1,6 +1,6 @@
 # MSVDX command generation: source provenance addendum
 
-I used **both** the public MIT-licensed PSB/MRST code and observations from my analysis of the historical `psb_drv_video.so` during development. I'm not claiming this is a clean-room implementation or that I worked exclusively from the public sources. I'm not including the proprietary binary or its disassembly in this repository. These files are my experimental Render Recycle implementation, not the binary's original source. I still don't have a complete origin record for every constant or function.
+I used the public MIT-licensed PSB/MRST code, observations from my analysis of the historical `psb_drv_video.so`, and research into the MSVDX firmware during development. I'm not claiming this is a clean-room implementation or that I worked exclusively from the public sources. I'm not including the proprietary binary or its disassembly in this repository. These files are my experimental Render Recycle implementation, not the binary's original source. I still don't have a complete origin record for every constant or function.
 
 ## Public reference checked
 
@@ -38,7 +38,7 @@ The command test `sh tests/check-commands.sh` builds the original functions (plu
 
 ## Detailed command-by-command audit (draft for review, 2026-12-23)
 
-I distinguish **B** (exact bytes matched in a named binary at a file offset), **P** (public source correspondence), **R** (my current implementation or review record), and **U** (unresolved origin or equivalence). B is evidence of correspondence, not evidence of the chronological source of my implementation. P can identify a licensed source for a hardware fact without proving that I derived the original implementation exclusively from it. U is not an assertion that the item is proprietary. I cannot reconstruct a complete historical per-command binary attribution from the surviving records.
+I distinguish **B** (exact bytes matched in a named binary at a file offset), **P** (public source correspondence), **R** (my current implementation or review record), **A** (my first-person account of historical research, not independently reproduced), and **U** (unresolved origin or equivalence). B is evidence of correspondence, not evidence of the chronological source of my implementation. P can identify a licensed source for a hardware fact without proving that I derived the original implementation exclusively from it. U is not an assertion that the item is proprietary. I cannot reconstruct a complete historical per-command binary attribution from the surviving records.
 
 ### Binary identities and scope
 
@@ -81,6 +81,14 @@ The prior comparison compiled my encoder and compared the output against D and C
 
 The 520-word VLC codebook is a separate exact match: D `0x220c0–0x224cf`, C `0x488c0–0x48ccf`, 1,040 bytes each; SHA-256 `251e799f9256dac2055c05ed3e4025c4389feea4ccac1cda4224edfbc202a1b9`. For every word index i in 0…519, its byte offset is D `0x220c0 + 2*i` and C `0x488c0 + 2*i`. The retained public MIT notice and source table are in [the reference file](https://github.com/reMESA-devgroup/vitrail/blob/6dd696275d49c073970f736d9488fde661bd48ec/vitrail_vc/reference/remesa_vaapi_msvdx_vlc.c). Neither matching table alone establishes the origin of the surrounding code or the firmware ABI. The exact data-comparison record is `MSVDX-PSB-Cius-source-correspondence.md`, SHA-256 `75f24aa58fdb7bf2adc169dd215f2172857821bdbbdc9e2b5adcb4413819f194` (retained local evidence; not yet a public reproducibility artifact). I reviewed that record rather than rerunning both OEM binary comparisons for this draft.
 
+### RENDEC: clarification of historical origin (23 December 2026)
+
+I derived the RENDEC encoding used in Vitrail from my analysis of the **MSVDX firmware**, not from the SGX 3D driver and not solely from the public PSB Video driver. This is my account of the historical derivation (A). The public PSB sources provide a related command-family reference (P), but that does not establish that the exact sequential-write encoding in my implementation was independently derived from those sources.
+
+The firmware image previously documented in my MSVDX provenance is version 0.30, 15,564 bytes, SHA-256 `61e799209466adbfbad9202611c3d496e6e253472118870b07f16807d4345c55`. I have not yet established from a contemporaneous record whether that exact image was the one from which I derived RENDEC, nor the instruction addresses or file offsets for that derivation. I will not assign them retroactively. The historical firmware consultation is evidence of exposure, not a license to reproduce firmware expression or a verified clean-room source.
+
+I will keep the exact record format and arithmetic marked unresolved for independent verification: identify the firmware version and SHA-256 associated with the observation, establish the relevant instruction/file range where legally permitted, distinguish observation from recovered implementation, and independently verify a public or approved observation-based specification. I am not publishing the firmware or disassembly here.
+
 ### Hardware command and field ledger
 
 I identify the implemented command families in the [packet encoder](https://github.com/reMESA-devgroup/vitrail/blob/6dd696275d49c073970f736d9488fde661bd48ec/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.c) and [state encoder](https://github.com/reMESA-devgroup/vitrail/blob/6dd696275d49c073970f736d9488fde661bd48ec/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.c). These source links pin the command-generation commit; public PSB references point to the exact AOSP revision above. "No verified offset" means I cannot name an OEM binary as the historical source of that individual command.
@@ -96,7 +104,7 @@ I identify the implemented command families in the [packet encoder](https://gith
 | VLC register writes, `h264_vlc_registers_encode`, payload only | B+P: table above; PSB H.264 array and public register offset/tag headers | B: `0x22000` (176 B) | B: `0x487e0` (176 B) | Original chronology unknown; complete surrounding record unverified |
 | `CMD_CONDITIONAL_SKIP` `0x80000000`, skip-on-context-switch bit, `CMD_DMA` `0xc0000000`, size mask `0xffff`, `h264_vlc_setup_encode` | P: conditional-skip and DMA concepts from PSB command source | U | U | Prelude, count, chaining, address zero placeholder and conditional semantics; matched VLC payload does not validate them |
 | VLC table payload `h264_vlc_table_copy` | B+P exact 520 LE16 public table | B: `0x220c0` (1,040 B) | B: `0x488c0` (1,040 B) | Runtime loading/consumption separate |
-| RENDEC sequential write, `rendec_write`: `((2*words-1)<<16)|((reg/4)<<4)|3` | P: RENDEC operations in `psb_cmdbuf.c` | U | U | Exact record encoding, register units, length arithmetic and sequence |
+| RENDEC sequential write, `rendec_write`: `((2*words-1)<<16)|((reg/4)<<4)|3` | A: I derived the encoding from MSVDX firmware analysis; P: related RENDEC operations in `psb_cmdbuf.c` (not established as the derivation source) | U: no Dell file offset established | U: no Cisco file offset established | Specific firmware hash, instruction/file offsets, exact record encoding, register units, length arithmetic and sequence independently unresolved |
 | `legacy_stride_mode`, surface stride/pitch | P: public PSB `psb_surface.c` and H.264 code | U | U | Exact stride enumeration, bit mapping, unsupported pitches |
 | FE entropy control `0x080c`, SPS `0x0a00`, PPS `0x0a04`, current picture `0x0a08`, SLICE0 `0x0a0c`, SLICE1 `0x0a10`, SLICE2 `0x0a18`, `baseline_frontend_encode` | P: seven register offsets checked; `psb_H264.c` provides coding-field semantics and slice-type mapping | U for each register command | U for each register command | Bit positions, flags, ordering, template and exact hardware equivalence |
 | BE entropy control `0x0810`, BE SPS `0x0ad8`, `baseline_backend_encode` | P: offsets checked; PSB picture parameter and RENDEC builders | U | U | Actual packed BE fields and ordering; colocation size and relocation formulas are unresolved |
