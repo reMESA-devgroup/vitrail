@@ -34,3 +34,14 @@ These host tests do **not** execute MSVDX or SGX hardware. The partial 3D source
 - Explicit limitations, failed cases and next actions.
 
 A successful build, shader link, returned ioctl or signaled fence is an intermediate result, not a hardware correctness result. For security-related failures see [SECURITY.md](SECURITY.md).
+
+## Recorded portable review check (23 December 2026)
+
+The standalone review fixture from commit [0ed14dcdc0dcab496503ce84a4d13c8f61a14b51](https://github.com/reMESA-devgroup/vitrail/commit/0ed14dcdc0dcab496503ce84a4d13c8f61a14b51) passed locally on a Debian host with GCC 14.2.0.
+
+```text
+$ sh vitrail-3D/review/check-review.sh
+PASS: portable review packet, resource lifetime and layout (host only)
+```
+
+This run compiled the published portable sources with C11, `-Wall -Wextra -Werror`, and exercised packet bounds, resource ownership transitions and layout arithmetic. No i386 emulator or hardware rendering was used. The configured GitHub Actions workflow is a separate result.
