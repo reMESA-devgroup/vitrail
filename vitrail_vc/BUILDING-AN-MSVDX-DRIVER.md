@@ -22,6 +22,11 @@ audience: independent-developers
 > [!NOTE]
 > **Who this handbook is for:** I wrote this for anyone who wants to build their own MSVDX driver, whether as a standalone experiment, a distribution driver, or a Gallium backend. You do not need to be a Mesa contributor. For a separate discussion of Vitrail's development history, consult [MSVDX-METHODOLOGY.md](../MSVDX-METHODOLOGY.md) and [COMMAND-PROVENANCE.md](COMMAND-PROVENANCE.md).
 
+## Visual architecture
+
+> [!NOTE]
+> I maintain color-coded [Data Flow Diagrams (DFD)](../ARCHITECTURE-DFD.md#dfd-4--msvdx-h264-decode) for the MSVDX decoder and shared presentation. The diagrams use external entities, processes, labelled data flows and buffer stores. The separate [SGX535 driver handbook](../vitrail-3D/BUILDING-AN-SGX-DRIVER.md) covers the graphics engine and DDK.
+
 ## Start here — map of knowledge
 
 - **First contact:** [Scope](#1-scope-and-starting-point) · [Sources](#2-sources-provenance-and-tools) · [Hardware glossary](#12-hardware-map-and-glossary)
