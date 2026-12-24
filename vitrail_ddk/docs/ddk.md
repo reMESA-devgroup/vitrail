@@ -17,7 +17,18 @@ This is a development sequence for an independent new driver, not a guarantee th
 
 ## DDK reference backlog
 
-The manual contains an implementation guide, not a vendor binary specifications package. The five major reference sections to complete are USSE ISA, PDS instruction/dispatch reference, register bitfields, command stream grammar and verified hardware errata. Include precise source/license/revision, permitted values, model and physical evidence. Unknown fields remain unknown. An independent implementation with licensed sources and properly authorized observation has an auditable method; the historical project cannot be labeled retroactively clean-room.
+The manual contains an implementation guide, not a vendor binary specifications package. The reference publication order is:
+
+| Priority | Reference | Required before completion |
+|---:|---|---|
+| 1 | VDM / TA / ISP / PBE binary grammar | Every admitted opcode, word, field, relocation, permitted value and verified register/state contract. [Part 1: R140 software metadata grammar](binary-reference.md) is available; raw hardware grammar is incomplete. |
+| 2 | Complete USSE ISA | Register banks, predicates, modifiers, instruction decoding, semantic/precision and physical oracles. |
+| 3 | PDS ISA and task descriptors | Instruction formats, data-store, DMA/dispatch, relocation, completion. |
+| 4 | Initialization, MMU and GPU sequencing | Revision-specific ownership, mapping, power/clock/reset and bounded sequencing. |
+| 5 | Synchronization and recovery | Fences, isolation, visible publication, uncertain work retention, recovery and regressions. |
+| 6 | Reproducible binary fixtures | Exact source, input bytes, relocation manifest, expected physical results, logs, and failure cases. |
+
+For every entry include precise source/license/revision, permitted values, model and physical evidence. Unknown fields remain unknown. An independent implementation with licensed sources and properly authorized observation has an auditable method; the historical project cannot be labeled retroactively clean-room.
 
 ## Proposed release tree
 
