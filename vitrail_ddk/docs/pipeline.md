@@ -16,6 +16,8 @@ Valid scene ≠ retired scene ≠ correct pixels ≠ visible window. R131 retire
 
 ## Command stream reference status
 
+Start with the [R140 compact scene metadata binary grammar](binary-reference.md). It documents the software serializer byte by byte; VDM/TA/ISP/PBE hardware formats still need field-level evidence.
+
 A complete DDK command-stream reference requires a revision-specific grammar, opcode/length/field layout, permitted values, alignment, source of physical addresses, MMU/ownership, synchronization, negative examples and actual hardware results. The file map and verified narrow scene packet are not a complete SGX TA/ISP/PBE specification. Publish only facts supported by a licensed source or independently verified observation; distinguish technical inference and unknown fields.
 
 Keep FIRE #3 and the stable rasterizer unchanged. Validate one new state with exact metadata, positive/negative tests, actual receipt and whole-target oracle before advancing. On uncertain submission preserve refs and stop; no false retry or timeout inflation.
