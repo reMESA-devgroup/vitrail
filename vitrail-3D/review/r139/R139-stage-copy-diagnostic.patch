@@ -1,0 +1,25 @@
+--- a/tree/src/gallium/drivers/vitrail/vitrail_linux_memory.c
++++ b/tree/src/gallium/drivers/vitrail/vitrail_linux_memory.c
+@@ -2164,6 +2164,22 @@
+        (d->stage_graph_active && !d->stage_graph_detached))
+       return EBUSY;
+    int e = memory_ioctl(d, DRM_IOCTL_REMESA_RENDER_COPY, &r), why = errno;
++   /* R139 diagnostic: the prior successful scissor resolve reused the same
++    * two surfaces. Report the actual ioctl result and endpoint generation
++    * without changing failure semantics or the kernel's ownership checks. */
++   if (getenv("REMESA_DRI_TRACE"))
++      fprintf(stderr, "HRE_STAGE_COPY_RESULT context=%llu src=%u dst=%u "
++              "ssize=%ux%u dsize=%ux%u sstride=%u dstride=%u "
++              "src_xy=%u,%u dst_xy=%u,%u size=%ux%u refs=checked "
++              "source_cpu=%u dest_cpu=%u source_external_cpu=%u dest_external_cpu=%u "
++              "graph_active=%u detached=%u result=%d errno=%d unchanged=%u\n",
++              (unsigned long long)d->context,c->source.id,c->destination.id,
++              c->source.width,c->source.height,c->destination.width,c->destination.height,
++              c->source.stride,c->destination.stride,c->source_x,c->source_y,
++              c->destination_x,c->destination_y,c->width,c->height,
++              a->cpu!=NULL,b->cpu!=NULL,a->external_cpu,b->external_cpu,
++              d->stage_graph_active,d->stage_graph_detached,e,e?why:0,
++              !memcmp(&r,&before,sizeof r));
+    if (e < 0 && !memcmp(&r, &before, sizeof r) &&
+        (why == EINVAL || why == EACCES || why == ENOENT || why == ERANGE ||
+         why == EBUSY || why == EOPNOTSUPP || why == ENOMEM))
