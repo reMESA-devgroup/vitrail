@@ -15,10 +15,12 @@ I organize this as an implementation notebook: exact field references, the evide
 | [USSE ISA Reference](USSE-ISA.md) | Instruction representation, narrow historical MOV/SMP profiles, and operand fields |
 | [PDS Reference](PDS.md) | Code/data/task separation, verified public launch registers, known historical fragment/vertex profiles |
 | [Register Reference](REGISTERS.md) | Actual public SGX535 offset/mask/shift definitions with cross-checks and data table |
-| [Command Stream Reference](COMMAND-STREAM.md) | Exact R110 software metadata grammar, resource roles and boundaries of hardware command encoding |
+| [Command Stream Reference](COMMAND-STREAM.md) | Historical R110 software metadata grammar, resource roles and boundaries of hardware command encoding |
 | [Hardware Errata](ERRATA.md) | Revision-specific published DDK flags and their observed software uses |
 | [Source manifest and evidence levels](SOURCES.md) | Pinned source identities, license basis, uncertainty and source-use restrictions |
 | [Implementation completeness](COVERAGE.md) | What can be implemented now, what is missing and which tests close each gap |
+
+The [R140 binary metadata reference](../docs/binary-reference.md) extends the historical software contract, and the [ordered coverage plan](COVERAGE.md) defines the remaining hardware reference priorities.
 
 > [!IMPORTANT]
 > I distinguish public hardware definitions from a runtime write allowlist, an implementation's byte pattern from an ISA specification, and a successful physical test from source provenance. Unknown values must remain unspecified; I do not fill them from a different SGX generation or from guessed encodings.
