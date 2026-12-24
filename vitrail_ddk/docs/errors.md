@@ -8,7 +8,7 @@ This matrix covers observed failures and known driver safety boundaries, not eve
 | EOPNOTSUPP (95); HRE_GLX_NATIVE_GATE | Unsupported transport, shader/varying or state, often before submission | Identify first gate; implement and test typed route; do not disguise as successful GPU draw | Observed R129/R135 |
 | EINVAL (22); depthless_uniform_carrier | Gradient state/pressure exceeded qualified route | Preserve IR; lower temporaries with equivalence and physical oracle | Observed R133/R134 |
 | publication_already_failed | Subsequent error after rejected scene | Diagnose very first failure, not every cascade | Observed |
-| EACCES (13) | R138/R139 repeated typed copy refused after a render target was sampled as a texture | Instrument the precise ownership/backing guard; preserve isolation and do not bypass the check | Observed; fix pending |
+| EACCES (13) | R138/R139 repeated typed copy refused after a render target was sampled as a texture | Instrument the precise ownership/backing guard; preserve isolation and do not bypass the check | R140: physical isolated reproduction passed; application qualification separate |
 | EBUSY (16) | Resource or context in use; may be prior Xorg overlap | Keep ownership, inspect users and lifetimes; never force module detach | Observed |
 | ENODATA (61) | Readback lacks qualified content, not proof of GPU fault | Audit initialization, retirement and buffer identity | Observed historical GLX |
 | EGL_BAD_ALLOC (0x3003) / ENOMEM | Allocation or downstream synchronization problem | Preserve actual allocation size and context; release only known-idle references | Observed/guarded |
