@@ -46,3 +46,7 @@ Vertex texture fetch is a roadmap item: at least one GLES2 vertex-stage texture 
 - R138's paired i386 X11/Wayland runtime loaded on the Mini; WebGL 1.0 rendered with seven native retirements and 496 exact expected pixels, without software rendering.
 - The texture-residency pressure path passed a real Gallium fixture in i386/QEMU; it was not exercised in that physical WebGL control. The WhatsApp trial reached 16 native scenes but encountered EACCES on a repeated typed copy after the buffer was used as a texture. No application usability or physical pressure-path qualification is claimed.
 - R139 diagnostic instrumentation is under investigation; it is not a qualified fix.
+
+## R140 qualification update
+
+R139 isolated the repeated access refusal after a render target was sampled and reused. R140 retires the internal idle cached CPU view while preserving backing, ownership, lease and MMU checks. It passed the same SGX535 fixture: 528,384 exact pixel comparisons, three native scenes, four GPU 2D copies, zero CPU copies and an explicit kernel reclamation receipt. The R140 default WebGL control also passed (496 expected pixels, seven native submissions). The 6.1.0-53-686-pae module was rebuilt with 304 matching symbol CRCs; VAIO P physical qualification is still pending. See [R140 selected source and tests](../../vitrail-krn/review/r140/README.md). Application usability remains a separate test.
