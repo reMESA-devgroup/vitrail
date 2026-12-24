@@ -1,5 +1,7 @@
 # Validation and performance
 
+See the [R140 physical regression and conformance audit](conformance.md) for measured limits, observed stability and remaining CTS gates.
+
 ## Evidence ladder
 
 | Level | Establishes | Does not establish |
