@@ -19,12 +19,14 @@ I use this matrix to make it clear which parts of a driver another developer can
 
 ## Priority for filling this DDK
 
-1. Establish hardware facts without incorporating restricted third-party expression. Pin source, core revision and raw output identity.
-2. Build independent target encoder fixtures for every **USSE legal instruction form**, including bank/operand variations and invalid cases.
-3. Define **PDS program and descriptor families** with the precise input, state, dispatch and output resource contract.
-4. Publish a target **VDM/TA/ISP/PBE field ledger** that describes actual GPU-facing words and reserved fields, separately from the software UAPI.
-5. Test each claimed behavior on real SGX535 using independently compared RGBA and Z24/state results. Verify repeated jobs, different inputs, failures and recovery. Record exact source and device identities.
-6. Only then add a qualified implementation and advertise the associated feature. Keep speculative behavior separate.
+1. **VDM/TA/ISP/PBE binary grammar:** publish the actual hardware field ledger, with opcodes, lengths, reserved bits, ownership and relocation, separately from software metadata. The [R140 byte-level software grammar](../docs/binary-reference.md) is available; complete hardware encoding is not yet established.
+2. **USSE complete ISA:** register banks, predicates, modifiers, every legal instruction form, scheduling and semantic tests.
+3. **PDS ISA and task descriptors:** data-store, operands, task words, DMA/dispatch and completion.
+4. **GPU initialization, MMU and sequencing:** verified public source, exact revision and bounded ownership/power/reset/mapping contracts.
+5. **Synchronization and recovery:** native completion, fences, resource retirement, isolation, reset and suspend/resume.
+6. **Reproducible fixtures:** exact audited command bytes, relocation manifest, input and expected physical outputs, independent RGBA/Z24 oracles, negative cases and repeated runs.
+
+Each priority requires pinned source and licensing evidence and actual target qualification. A new capability must not be announced merely after a host encoder test.
 
 This first reference is substantially more implementable than the architecture diagram alone, but it is **not yet a complete SGX535 DDK**. I intentionally leave unsupported fields open rather than making this look like a vendor hardware specification.
 
