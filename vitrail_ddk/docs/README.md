@@ -8,6 +8,8 @@ This manual is for developers and reviewers, not a stable installer or a conform
 
 ## Documentation
 
+- [Visual engineering flows](flows.md)
+
 - [Qualification and hardware](status.md)
 - [Architecture](architecture.md)
 - [Build and recovery](build.md)
