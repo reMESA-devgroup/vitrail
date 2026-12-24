@@ -12,6 +12,8 @@ I separate three layers:
 
 A byte count in layer 2 is not a hardware packet encoding in layer 3. Do not serialize a userspace pointer, unchecked physical address, unknown opcode or opaque command into a production submission.
 
+The newer [R140 binary metadata reference](../docs/binary-reference.md) gives exact field offsets, versioned admission rules and source hashes. This historical R110 material remains useful for comparison.
+
 ## R110 internal scene metadata — exact software format
 
 In the preserved R110 source, `kernel/include/remesa/scene_packet.h` (SHA-256 `93d5d8bf8831325faa55c754d20fe3ce69e442eb309cf41c59ef094cc50965f5`) is explicitly a capture-to-native metadata contract. It is not the actual kernel ioctl layout and is not a GPU command list.
