@@ -12,6 +12,7 @@ I use **DDK** here to mean the development kit I intend to provide for people bu
 - [PDS](reference/PDS.md)
 - [Registers and machine-readable table](reference/REGISTERS.md)
 - [Command streams](reference/COMMAND-STREAM.md)
+- [R140 binary scene metadata, field by field](docs/binary-reference.md)
 - [Hardware errata](reference/ERRATA.md)
 - [Implementation coverage](reference/COVERAGE.md)
 - [Pinned source manifest](reference/SOURCES.md)
