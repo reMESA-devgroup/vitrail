@@ -1,5 +1,5 @@
 [project]
-site_name = "reMESA Nightly | Vitrail DDK"
+site_name = "Vitrail DDK"
 site_description = "Experimental PowerVR SGX535 driver documentation"
 repo_url = "https://github.com/reMESA-devgroup/vitrail"
 docs_dir = "docs"
@@ -71,6 +71,20 @@ extra_css = ["assets/ddk-editorial.css"]
 
 [project.theme]
 features = ["navigation.sections", "toc.follow", "content.code.copy"]
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "teal"
+accent = "cyan"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "teal"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
 
 [project.markdown_extensions]
 pymdownx.superfences.custom_fences = [
