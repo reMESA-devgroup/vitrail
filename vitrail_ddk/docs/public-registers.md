@@ -1,5 +1,7 @@
 # Public register reference: chipset boundaries, display and MMU
 
+For a runnable implementation of the public 4 KiB SGX MMU page-index and PTE subset, see [kernel execution and presentation](kernel-execution.md).
+
 This chapter is derived from the public Linux v6.6 gma500 source, not the proprietary graphics DDK. It establishes source definitions, not an independently validated reset value, access mode or safe initialization sequence. The source is multi-platform: Poulsbo and later generations must not be conflated. No executable MMIO recipe is provided.
 
 ## Identifying register spaces

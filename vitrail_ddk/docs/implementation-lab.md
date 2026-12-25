@@ -13,9 +13,12 @@ sh vitrail-3D/beta-core/check.sh
 sh vitrail-2d/beta-core/check.sh
 sh vitrail_ddk/reference/helpers/check.sh
 sh vitrail_ddk/tools/driver-lab.sh
+sh vitrail_ddk/tools/native-field-lab.sh
 ```
 
 A successful run demonstrates the public source contracts on the host. No PCI mapping, device open, ioctl, kernel module, software rasterizer or GPU operation is involved in the new lab. A separate physical qualification is mandatory; see [evidence criteria](testing.md).
+
+For a stage-by-stage boundary specification, continue to [native encoder engineering](native-encoders.md) and [kernel execution and presentation](kernel-execution.md). The additional field lab runs exhaustive numerical checks for the public 4 KiB page-table subset, without GPU access.
 
 ## Query the implementation atlas from a terminal
 

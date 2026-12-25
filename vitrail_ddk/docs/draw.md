@@ -1,5 +1,7 @@
 # Draw: from a GL call to a native SGX535 image
 
+For implementation work, follow the [native encoder engineering](native-encoders.md) chapter and [kernel execution and presentation](kernel-execution.md) chapter. Their host field lab verifies the published numerical boundaries, not native draw execution.
+
 **Vitrail engineering reference | SGX535 revision 121 | 25 December 2026**
 
 [Open the interactive draw explorer](assets/hardware/draw.html) · [3D operation index](ops-3d.md) · [Shader reference](usse.md) · [Binary metadata](binary-reference.md)

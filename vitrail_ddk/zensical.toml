@@ -50,6 +50,8 @@ nav = [
   { "Testing & performance" = "testing.md" },
   { "Build your own driver" = "ddk.md" },
   { "Hands-on implementation lab" = "implementation-lab.md" },
+  { "Native encoder engineering" = "native-encoders.md" },
+  { "Kernel execution and presentation" = "kernel-execution.md" },
   { "Failure modes" = "errors.md" },
 ]
 
