@@ -1,5 +1,10 @@
 # Draw: from a GL call to a native SGX535 image
 
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Draw pipeline explorer" src="assets/hardware/draw.html"></iframe>
+<figcaption>Draw pipeline explorer · <a href="assets/hardware/draw.html">Open standalone view</a></figcaption>
+</figure>
+
 For implementation work, follow the [native encoder engineering](native-encoders.md) chapter and [kernel execution and presentation](kernel-execution.md) chapter. Their host field lab verifies the published numerical boundaries, not native draw execution.
 
 **Vitrail engineering reference | SGX535 revision 121 | 25 December 2026**

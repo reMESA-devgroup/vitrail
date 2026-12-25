@@ -6,127 +6,158 @@ Video decoding produces images with dependencies across pictures. A reference im
 
 A hardware decoder also requires bitstream bounds, surface pitches/plane offsets, complete initialized descriptors and a target-specific control transport. Firmware response names alone do not establish a compatible message grammar. Confirm the exact historical public-source target before implementing any command, and keep the independent reconstruction separate from legacy physical evidence. See [MSVDX](msvdx.md) for an NV12 numerical example and [video flows](flows-video.md) for ownership transitions.
 
-[Source reference](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/MSVDX-PROVENANCE.md) · [Implementation and evidence](msvdx.md) · [Interactive hardware atlas](assets/hardware/index.html)
+[Primary domain reference](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/MSVDX-PROVENANCE.md) · [Domain implementation background](msvdx.md) · [Evidence and source methodology](operation-methodology.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
-These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
-
+<a id="op-h264"></a>
 ## H.264 sequence/picture/slice parameters
 **Operation ID:** `h264` · **Units:** MSVDX → MTX → DMA
 
-Parse SPS/PPS, slice type and references via codec frontend, build compatible typed buffers. Independent transport must use verified public ABI.
+Validate picture parameters and geometry, reference surfaces, IQ matrices and slice extents before converting to a target-specific decode message. H.264 parse-level validity is separate from original Poulsbo firmware ABI qualification.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_h264.h · remesa_va_h264_validate_picture](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_h264.h).
 
-**Evidence / limits:** Legacy physical H.264, independent R10–R16 not physical decode.
+**Worked example:** For 1280×720 progressive coded geometry, a 16×16 macroblock grid contains 80×45=3,600 macroblocks. Coded/display crop and reference dependencies remain separate.
 
-**Failure modes and oracle:** Incorrect slice params, bitstream offset, missing references. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test SPS/PPS changes, I/P/B picture references, invalid slice bounds and complete picture output hashes. Existing physical legacy decoding is not the independent public transport proof.
 
+**Evidence scope:** Legacy physical H.264, independent R10–R16 not physical decode.
+
+<a id="op-entropy"></a>
 ## CAVLC / CABAC and VLC tables
 **Operation ID:** `entropy` · **Units:** MSVDX → MTX → DMA
 
-Entropy code handling depends on profile and hardware transport; public table provenance must be tracked. Legacy tests distinct from independent decoder.
+Entropy decoding is distinct from inverse transform, prediction and decoded output. Public VLC-table copying can establish byte identity, but not hardware entropy state-machine compatibility for all streams.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h · remesa_vaapi_msvdx_h264_vlc_table_copy](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h).
 
-**Evidence / limits:** Legacy CABAC proof, independent public table validation.
+**Worked example:** The historical independently reproduced VLC table has 520 uint16 entries, exactly 1,040 bytes; its host hash does not prove CABAC execution.
 
-**Failure modes and oracle:** Decode mismatch, unsupported profile, wrong VLC table. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare table identity against recorded licensed source, then qualify CAVLC/CABAC streams and exact decoded NV12 independently; malformed streams must not overrun input.
 
+**Evidence scope:** Legacy CABAC proof, independent public table validation.
+
+<a id="op-references"></a>
 ## DPB, reference surfaces and reordering
 **Operation ID:** `references` · **Units:** MSVDX → MMU → FENCE
 
-Keep reference pictures alive with correct order/field state until no longer used by hardware or output; match decoded timestamps.
+The decoded-picture buffer retains reference surfaces across dependent pictures independently of display ownership. Recycle only when no decoder reference, display, export or unresolved writer remains.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h · remesa_va_surface_reference_get](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h).
 
-**Evidence / limits:** Legacy bounded decode; independent lifetime pending.
+**Worked example:** If frame A is displayed and still referenced by picture B, releasing its display reference cannot recycle A. A separate decoder reference count must reach zero first.
 
-**Failure modes and oracle:** Wrong frame order, overwritten reference, late DMA. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run review lifetime tests for reference get/put, display/export retirement and recycle refusal; physically qualify reordered H.264 with reference-dependent output hashes.
 
+**Evidence scope:** Legacy bounded decode; independent lifetime pending.
+
+<a id="op-message"></a>
 ## MTX message ring & responses
 **Operation ID:** `message` · **Units:** MTX → MSVDX → DMA → FENCE
 
-Historical public ABI models 32-byte render message, completion/failure/panic. Check room before publishing write index and signal; exact firmware variant still needs proof.
+A host envelope has message identity/size and referenced memory; acceptance of compiled software encoding does not establish the corresponding original MTX firmware's command ABI. Keep ring reservation, publish index and completion matching distinct.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h · remesa_vaapi_msvdx_render_message_encode](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h).
 
-**Evidence / limits:** R12–R16 host/kernel transport; no independent hardware decode.
+**Worked example:** For an illustrative 128-byte ring and 32-byte message, three pending records occupy 96 bytes; exact wrap/padding and empty/full distinction belong to the verified firmware contract, not this arithmetic.
 
-**Failure modes and oracle:** Queue overflow, panic, EIO, stale fence. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test complete-message reservation, malformed responses and failure/panic cases in the public transport, then qualify original Poulsbo firmware independently before issuing work.
 
+**Evidence scope:** R12–R16 host/kernel transport; no independent hardware decode.
+
+<a id="op-lldma"></a>
 ## LLDMA descriptors
 **Operation ID:** `lldma` · **Units:** DMA → MSVDX → MTX → MMU
 
-Public 32-byte descriptor is known; fields with unresolved source semantics remain unused. Producer offset, length unit and MMU group need evidence.
+Descriptor encoding follows the public software model with validated roles. Descriptor size, direction, transfer-unit meaning, linked-list termination, pointer location and MMU context need target-specific evidence; a partial producer must remain scoped.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h · remesa_vaapi_msvdx_lldma_descriptor_encode](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h).
 
-**Evidence / limits:** Independent public structure tests only.
+**Worked example:** The reviewed historical public descriptor structure is 32 bytes. Four contiguous descriptors would occupy 128 bytes, not necessarily a legal original-Poulsbo chain.
 
-**Failure modes and oracle:** Wrong pointer, length, mapping group, global halt. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Check bounds and relocation role per descriptor, refuse unresolved transfer fields. Only exact live transfer content and verified final DMA quiescence qualify a physical chain.
 
+**Evidence scope:** Independent public structure tests only.
+
+<a id="op-rendec"></a>
 ## RENDEC and decode memory
 **Operation ID:** `rendec` · **Units:** MSVDX → DMA → MMU
 
-Separate public register/table references from unqualified field semantics; reserve aligned resources and lifetime before any physical start.
+RENDEC state and intermediate decode resources must be bounded and retained while the device uses them. Public state serialization is profile-specific; its later-generation model is not automatically an original Poulsbo hardware sequence.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h · remesa_vaapi_msvdx_h264_baseline_backend_encode](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h).
 
-**Evidence / limits:** Public references partial; no complete independent ABI.
+**Worked example:** If two separate state windows each occupy 4 KiB, their logical memory is 8 KiB; actual buffer sizes and hardware-address fields must follow the admitted target contract.
 
-**Failure modes and oracle:** Memory corruption, timeout, chipset hang. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Validate profile, ownership, state sizes and relocation; compare complete decoded output only after the exact target-generation sequence is independently established.
 
+**Evidence scope:** Public references partial; no complete independent ABI.
+
+<a id="op-nv12"></a>
 ## NV12 surfaces and planes
 **Operation ID:** `nv12` · **Units:** MSVDX → MMU → DISPLAY
 
-Check Y and interleaved UV plane offsets, pitches, dimensions, backing and producer fence. Keep surface until display consumer finishes.
+NV12 stores luma and interleaved chroma in two planes with subsampling. The layout planner validates sizes and strides; the output format description does not prove decode or scanout support.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h · remesa_va_nv12_layout](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h).
 
-**Evidence / limits:** Legacy physical zero-copy 720p30 path.
+**Worked example:** Tight 1280×720 Y=921,600 bytes, UV=460,800 bytes, total 1,382,400. Each actual plane may have larger pitch/alignment and differing offsets.
 
-**Failure modes and oracle:** Chroma shift, stride mismatch, premature surface reuse. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test odd-size rejection or defined handling, plane extent/offset, row padding and display chroma orientation. Compare actual decoder NV12 bytes and consumer output separately.
 
+**Evidence scope:** Legacy physical zero-copy 720p30 path.
+
+<a id="op-overlay"></a>
 ## Overlay2 and presentation timing
 **Operation ID:** `overlay` · **Units:** DISPLAY → MSVDX → FENCE
 
-Program compatible plane only after decode retirement; correlate latch/flip with previous buffer retirement and audio PTS.
+Overlay2 is display presentation of a decoded surface using the chipset's display path. A surface may remain live for scanout after decoding retires; update latch, color conversion and release require a defined consumer contract.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Architecture reference:** [msvdx.md](msvdx.md).
 
-**Evidence / limits:** Legacy scoped near 29.86 fps; general release pending.
+**Worked example:** At 30 FPS presentation period is 33.33 ms. The historical legacy 29.86 FPS result is measured in its scoped workload, not the independent path's performance.
 
-**Failure modes and oracle:** Tearing, A/V drift, prior buffer still live. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Track decoded frame identity/PTS, output luma/chroma, actual overlay latch and old surface release. Do not recycle until both decode and display consumers retire.
 
+**Evidence scope:** Legacy scoped near 29.86 fps; general release pending.
+
+<a id="op-firmware"></a>
 ## Original MTX firmware and independent track
 **Operation ID:** `firmware` · **Units:** MTX → MSVDX → DRM
 
-Treat original firmware as opaque ABI; redistribution needs permission. Research from public licensed sources only; do not mix former firmware-derived material.
+The MTX is a programmable embedded microprocessor used by MSVDX for video firmware/control. The original firmware interface is distinct from the host driver; loading firmware and communicating with it do not establish independently written replacement firmware or general-purpose compute.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Architecture reference:** [msvdx.md](msvdx.md).
 
-**Evidence / limits:** Independent R14 kernel self-test, actual decode pending.
+**Worked example:** A synthetic version/size check may verify the expected firmware envelope without interpreting its executable contents. It cannot tell whether a candidate command is compatible with that firmware.
 
-**Failure modes and oracle:** ABI mismatch, rejected header, opaque EIO. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Preserve exact version matching, known public envelope and retained buffers. Original video path and independent kernel self-test are separate evidence; no decompiled firmware is needed for this reference.
 
+**Evidence scope:** Independent R14 kernel self-test, actual decode pending.
+
+<a id="op-prism"></a>
 ## PRISM-MTX auxiliary compute
 **Operation ID:** `prism` · **Units:** MTX → MSVDX → DMA
 
-Separate research path when video engine idle; prove ownership, transfer cost, completion and return to video before performance claims.
+PRISM-MTX proposes using an otherwise idle programmable MTX for bounded auxiliary tasks. It must remain experimental and separate from decoding, with exclusive ownership and safe return to the video firmware context. It is not a general interface to chipset-management processors.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Architecture reference:** [msvdx.md](msvdx.md).
 
-**Evidence / limits:** Experimental; do not present as supported compute API.
+**Worked example:** For a candidate auxiliary job, measure host preparation+transfer+execution+completion; e.g. 2+3+1+2=8 ms total versus a 5 ms CPU baseline would be slower despite 1 ms embedded execution.
 
-**Failure modes and oracle:** Interference with decoder, bandwidth, failed handoff. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Require independently established instruction/transport, one owned context, bounded task, safe interruption and video restore. No current public MTX compute capability is announced; never expose CMC programming.
 
+**Evidence scope:** Experimental; do not present as supported compute API.
+
+<a id="op-vaapi"></a>
 ## VA-API / Gallium Video integration
 **Operation ID:** `vaapi` · **Units:** API → MSVDX → MTX → FENCE
 
-Validate frontend profile capabilities, create buffers/surfaces, submit/sync, export DMA-BUF only after qualified decode.
+A Gallium Video frontend translates VA picture/slice parameters into retained surfaces and a validated backend request. API entrypoint acceptance and actual accelerated decode output must be certified separately.
 
-**Implementation anchor:** VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.
+**Published source:** [vitrail_vc/mesa/src/gallium/drivers/vitrail/vitrail_msvdx_picture.h · vitrail_msvdx_picture_prepare](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_vc/mesa/src/gallium/drivers/vitrail/vitrail_msvdx_picture.h).
 
-**Evidence / limits:** Legacy H.264, independent integration pending.
+**Worked example:** A picture consisting of two slices with disjoint byte intervals [0,600) and [600,1024) requires 1,024 initialized bitstream bytes; invalid intervals must be refused before decode.
 
-**Failure modes and oracle:** DDI mismatch, VA initialization, context ownership. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test profile/entrypoint negotiation, context geometry, multi-slice input, invalid references and real decoded surfaces. Historic legacy H.264 is not evidence of complete independent VA-API integration.
+
+**Evidence scope:** Legacy H.264, independent integration pending.

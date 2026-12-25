@@ -79,29 +79,12 @@ for x in apirecords:
 assoc={k:[] for k in ops}
 for x in apirecords:assoc[x['op']].append(x['name'])
 for k,o in ops.items():o['api']=assoc[k]
-source_families={
- '3d':'Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.',
- 'texture':'Gallium resource_create, transfer_map/unmap and sampler-view/state paths: vitrail_texture_state.c, vitrail_texture_descriptor.c, vitrail_texture_binding.c, resource.c. Validate exact format and role in the paired implementation.',
- 'shader':'NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.',
- 'tiles':'Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.',
- 'memory':'Gallium resource and fence callbacks; vitrail_linux_memory.c, vitrail_persistent.c, kernel/remesa_gem_memory.c, remesa_retained_submit.c and remesa_sequence.c. Kernel independently owns UAPI validation.',
- '2d':'Gallium resource_copy_region, blit, flush_resource; vitrail_twod.c, vitrail_present.c, vitrail_dri.c, vitrail_drm_display.c and paired 2D UAPI. Xorg/Wayland consumers have separate ownership.',
- 'video':'VA-API/Gallium Video plus historical public PSB video headers and separately tracked independent reconstruction. Never equate the prior working firmware/legacy decode path with the new independent implementation.',
- 'platform':'Kernel DRM/KMS, PCI driver ownership, ACPI and distribution build tools; exact board device routing requires a publicly authorized schematic or read-only observed topology.',
- 'legacy':'Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.'}
-for o in ops.values():o['source_family']=source_families[o['group']]
-for id,g in groups.items():
- lines=[f"# {g['title']}",'',f"[Source reference]({g['source']}) · [Implementation and evidence]({g['doc']}) · [Interactive hardware atlas](assets/hardware/index.html)","",
- "These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.",""]
- for k in g['ops']:
-  op=ops[k];lines += [f"## {op['title']}",f"**Operation ID:** `{k}` · **Units:** "+' → '.join(op['units']),"",op['management'],"",f"**Implementation anchor:** {op['source_family']}","",f"**Evidence / limits:** {op['evidence']}.","",f"**Failure modes and oracle:** {op['failure']} Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.",""]
-  if op['api']:lines += ["**Related core API entries (semantic grouping, not observed call graph):** "+', '.join('`'+x+'`' for x in op['api'])+". See [complete API index](api-reference.md).",""]
- (p/'docs'/f'ops-{id}.md').write_text('\n'.join(lines))
 api_count={'gl':sum(any(x.startswith('GL ') for x in v) for v in api.values()), 'gles2':sum('GLES 2.0' in v for v in api.values()),'unique':len(api)}
 lines=["# Complete OpenGL 2.1 and GLES 2.0 core entry-point index","",f"**{api_count['gl']} desktop GL entries · {api_count['gles2']} GLES 2.0 entries · {api_count['unique']} distinct names.** Generated directly from the Khronos GL registry XML bundled in the exact Mesa 25.2.0 release archive, SHA-256 verified against [Mesa release notes](https://docs.mesa3d.org/relnotes/25.2.0.html). The XML is the identifier and prototype source. This is an API requirement index, not a support matrix, hardware ISA or observed execution trace.","","[Khronos API reference pages](https://registry.khronos.org/OpenGL-Refpages/) · [Interactive hardware atlas](assets/hardware/index.html)","","| Name | Introduced / included | Semantic operation family |","| --- | --- | --- |"]
 for x in apirecords:
  o=ops[x['op']];lines.append(f"| `{x['name']}` | {', '.join(x['versions'])} | [{o['title']}](ops-{o['group']}.md) |")
 (p/'docs/api-reference.md').write_text('\n'.join(lines)+'\n')
 meta={'groups':groups,'operations':ops,'units':{u:{'title':v[0],'description':v[1]} for u,v in units.items()},'api':apirecords,'counts':{'operations':len(ops),'units':len(units),'groups':len(groups),**api_count},'xml_sha256':hashlib.sha256(xml).hexdigest(),'archive_sha256':sha}
-(p/'docs/assets/hardware/catalog.json').write_text(json.dumps(meta,ensure_ascii=False,separators=(',',':')))
+from render_operation_catalog import apply, render
+render(apply(meta))
 print(json.dumps(meta['counts']))

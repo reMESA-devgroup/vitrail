@@ -46,3 +46,14 @@ The platform's memory bandwidth and capacity are shared by CPU data, graphics pa
 The display controller, SGX and MSVDX have different work and state. The software should stop new submissions first, resolve work already issued, synchronize interrupts, establish that relevant DMA has ceased and only then release memory or mappings. A suspend path may retain object metadata for restoration while invalidating old execution receipts. Resume requires restoration of the platform-specific clock, mapping, cache and device state, and a new known-good rendering and display validation. Hibernation adds a reboot boundary: the saved memory image does not imply that device-local state or DMA context persists.
 
 The Dell and Sony board illustrations are logical, interactive maps of documented subsystems and observed board layouts, not electrical schematics. Board-specific connectors, actual battery configuration, display routing and BIOS power behavior require direct model-specific evidence. [Board comparison](board-comparison.md) presents these boundaries; [kernel execution](kernel-execution.md) describes how to bind device and memory lifecycle together.
+
+## Chipset management and video microprocessor are different domains
+
+Intel’s public [Intel SCH datasheet, §2.17/Table 3 and §5.3/Table 10 Note 3](https://www.mouser.com/pdfdocs/82US15Wdatasheet.pdf#page=46) documents a chipset-microcode (CMC) domain and its boot-time memory arrangement; the document does not identify the controller's ISA. The project reports an Intel 8051 core for CMC, but that ISA identification is not independently confirmed by the cited public document. CMC is treated exclusively as chipset-management infrastructure. Vitrail must never expose it for arbitrary programming, compute tasks, raw access or unqualified firmware modification. Incorrect handling of chipset-management state may disrupt platform operation, including power and resume.
+
+MSVDX includes the separately programmable MTX microprocessor used for video firmware and message processing. Programmability of MTX does not establish that every internal processor is accessible or reprogrammable from the Atom. PRISM-MTX is an experimental idea only: it would require exclusive video-block ownership, an independently qualified transport and execution model, safe retirement and verified restoration of video service. It confers no authority to access CMC. The earlier observed complete chipset freeze during video experiments makes conservative recovery and prohibiting undocumented access essential; the exact cross-domain failure mechanism remains unresolved.
+
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Interactive Menlow board maps" src="assets/boards/index.html?embedded=1"></iframe>
+<figcaption>Original approximate component maps, not electrical boardviews. <a href="assets/boards/index.html">Open standalone view</a>.</figcaption>
+</figure>

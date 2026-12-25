@@ -32,8 +32,25 @@ def check(catalog):
         require(key in groups[op["group"]]["ops"], f"Missing reverse group link: {key}")
         require(all(u in units for u in op["units"]), f"Unresolved functional unit: {key}")
         require((DOCS / op["doc"]).is_file(), f"Missing operation chapter: {key}")
-        require(all(op.get(k) for k in ("management", "evidence", "failure", "source_family")),
+        require(all(op.get(k) for k in ("management", "evidence", "failure", "source_family", "worked_example", "reference")),
                 f"Incomplete operation record: {key}")
+    require(catalog.get("methodology") == "operation-methodology.md" and
+            (DOCS / catalog["methodology"]).is_file(), "Missing evidence methodology")
+    require(len({o["management"] for o in ops.values()}) == len(ops), "Repeated operation explanations")
+    require(len({o["worked_example"] for o in ops.values()}) == len(ops), "Repeated worked examples")
+    require(len({o["failure"] for o in ops.values()}) == len(ops), "Repeated verification strategy")
+    for key, op in ops.items():
+        a = op["reference"]
+        if a["kind"] == "published-source":
+            source = ROOT.parent / a["path"]
+            require(source.is_file(), f"Missing source anchor: {key}")
+            require(not a["symbol"] or a["symbol"] in source.read_text(errors="replace"),
+                    f"Missing source symbol: {key}")
+        else:
+            require(a["kind"] == "architecture-reference" and
+                    (DOCS / a["path"]).is_file(), f"Invalid architecture reference: {key}")
+        chapter = DOCS / f"ops-{op['group']}.md"
+        require(f'id="op-{key}"' in chapter.read_text(), f"Missing stable operation anchor: {key}")
     for key, group in groups.items():
         require(all(o in ops and ops[o]["group"] == key for o in group["ops"]),
                 f"Invalid group membership: {key}")
@@ -49,7 +66,7 @@ def check(catalog):
     require(all(0 <= a < n and 0 <= b < n for a,b,_ in graph["edges"]),
             "Mesa atlas has an unresolved relationship")
     print(f"PASS {len(ops)} operations, {len(units)} units, {len(api)} APIs; {n} nodes, {e} edges")
-    print("Catalog integrity only, not native hardware validation or conformance.")
+    print("122 unique explanations, examples, verification plans and validated source anchors. Catalog integrity only, not physical hardware validation.")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -82,7 +99,7 @@ def main():
             print(result["api"]["signature"])
         if "operation" in result:
             o = result["operation"]
-            for k in ("title", "id", "units", "management", "evidence", "failure", "source_family", "doc"):
+            for k in ("title", "id", "units", "management", "worked_example", "source_family", "evidence", "failure", "doc"):
                 value = o[k]
                 print(f"{k}: {', '.join(value) if isinstance(value,list) else value}")
         else:

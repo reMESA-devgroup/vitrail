@@ -1,5 +1,10 @@
 # Vitrail binary command reference — part 1
 
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Interactive binary inspector" src="assets/hardware/index.html#binary"></iframe>
+<figcaption>Interactive binary inspector · <a href="assets/hardware/index.html#binary">Open standalone view</a></figcaption>
+</figure>
+
 **Status:** R140 software metadata grammar, not a complete SGX535 hardware instruction specification. Target evidence: Poulsbo SGX535 revision 121. The hardware VDM/TA/ISP/PBE stream is a separate binary format. This page does not authorize arbitrary register writes or a direct submit.
 
 ## 1. Reference identity

@@ -1,0 +1,734 @@
+{
+  "triangle-list": {
+    "ref": "repo:vitrail-3D/beta-core/draw_packet.c#remesa_draw_packet_build",
+    "management": "A list groups consecutive vertices or indices in triples. The host packet snapshots projected XYZW and indices; native setup separately lowers attributes and obtains the complete vertex window. A malformed trailing primitive or illegal buffer index cannot advance native issue.",
+    "example": "Indices 0,1,2,2,3,0 encode two triangles; a U16 index image is 12 bytes. On a 32-byte vertex layout four records occupy 128 bytes.",
+    "verification": "Use two differently colored adjacent triangles in a 64×64 target and vary one winding. Examine the shared diagonal, exterior sentinel and a rejected out-of-range index."
+  },
+  "triangle-strip": {
+    "ref": "doc:polygon-walkthrough.md",
+    "management": "After the first triangle, each added index contributes one primitive; alternate the first two vertices to retain consistent winding. Degenerate triples remain in the assembly sequence but have no area. There is no published independent native strip producer in the current selection.",
+    "example": "Five vertices produce triples (0,1,2), (2,1,3), (2,3,4); explicit expansion would require nine index entries.",
+    "verification": "Compare a strip and an equivalent triangle list with back-face culling. Flip front-face state and use a zero-area connector; neither winding nor primitive position may shift."
+  },
+  "triangle-fan": {
+    "ref": "doc:polygon-walkthrough.md",
+    "management": "Keep the first vertex as the pivot; the next edge pair generates each triangle. The selected flat-shading/provoking rule must be applied before re-encoding in an independent list if native fan support is missing.",
+    "example": "Five indices produce (0,1,2), (0,2,3), (0,3,4); the pivot participates three times, not as three separate source vertices.",
+    "verification": "Color the outer vertices individually, compare coverage and attribute continuity across radial edges, and verify a repeated outer vertex generates no area."
+  },
+  "points": {
+    "ref": "doc:isp-pbe.md",
+    "management": "Point size and center determine sample coverage; GLES point-coordinate generation is not equivalent to an ordinary triangle varying unless the expansion preserves those semantics. The prior CPU geometry expansion is a bounded transport route, not proof of native point commands.",
+    "example": "A 1-pixel point centered at (10.5,12.5) is expected to select one sample in a suitable unclipped single-sample case; changing size alters its coverage square.",
+    "verification": "Vary points between image center and clip boundary, test size 1 and larger values with a point-coordinate shader. Compare coverage count and orientation separately."
+  },
+  "lines": {
+    "ref": "doc:polygon-walkthrough.md",
+    "management": "Independent lines use disjoint endpoint pairs; strips reuse adjoining vertices and loops add the closing edge. Endpoint/diamond rules make exact sample coverage different from arbitrary thin triangles. Separate geometric expansion from a future qualified native line command.",
+    "example": "Four vertices make two GL_LINES segments, three GL_LINE_STRIP segments or four GL_LINE_LOOP segments.",
+    "verification": "Use different colors on endpoints and test horizontal, vertical, diagonal and closing edges; check clipped endpoints and double-hit joints."
+  },
+  "indexed": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_hre_index.h#remesa_hre_index_plan",
+    "management": "The published index planner reads 1-, 2- or 4-byte elements by their input width, checks the supplied count against available bytes and applies signed bias in widened arithmetic. It keeps actual min/max of resolved IDs and its 768-element limit is software policy, not silicon capability.",
+    "example": "U16 [4,6,5] with bias -4 yields [0,2,1], min 0, max 2; six input bytes are required. Bias -5 would make the first resolved index negative and must fail.",
+    "verification": "Test a six-byte buffer and a five-byte truncation, positive/negative bias, maximum raw index and undersized bounds before any shader execution."
+  },
+  "vertices": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_hre_index.h#remesa_hre_vertex_span",
+    "management": "Compute each enabled attribute's first and last byte from offset, referenced index interval, stride and element size. The named helper specifically checks an eight-byte window for its bounded vertex consumer, with signed-coordinate limits; general vertex layouts require independent checking.",
+    "example": "For its eight-byte window, base 16, stride 32 and IDs 0…2 read offsets 16 through 87, length 72; BO size 87 is insufficient.",
+    "verification": "Place different data in padding; move the second attribute's offset and check actual mapped bytes independently. A direct-mapped vertex-cache collision must be a miss rather than reuse."
+  },
+  "primitive-assembly": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/draw_packet.h#remesa_draw_packet",
+    "management": "The semantic packet models already projected positions and bounded index storage. It validates a declared primitive envelope; it is not a native topology opcode. Assembly must account for topology, restart, bias, active attributes and incomplete primitives independently.",
+    "example": "Eight indices in an independent triangle-list API input cover two complete triples and a two-index remainder. A strict host packet may refuse the remainder; the frontend must preserve API no-trailing-primitive semantics.",
+    "verification": "Exercise counts 0, 1, 2, 3 and 8 and compare the exact complete primitives; distinguish frontend normalization from native packet admission."
+  },
+  "viewport": {
+    "ref": "doc:draw.md",
+    "management": "Transform clip coordinates by division through w, then map normalized coordinates with viewport origin and half-width/height scaling. Depth uses near/far range separately. Do not shrink a viewport to simulate scissor.",
+    "example": "For viewport (8,4,64,32), NDC (-0.5,0.5) maps to (24,28). With depth-range [0.2,0.8], NDC z=0 maps to 0.5.",
+    "verification": "Render with unequal viewport dimensions and nonzero origin, compare exact interior placement and target exterior. Reverse capture orientation only in the image comparison."
+  },
+  "clipping": {
+    "ref": "doc:polygon-walkthrough.md",
+    "management": "Perform homogeneous clipping against the API clip inequalities before dividing by w. An edge crossing a clipping plane generates a vertex by interpolation in clip-space, together with the affected attributes. Exact native USSE/MTE clipping fields remain outside the published grammar.",
+    "example": "At right plane x=w=1, edge A=(0,0,0,1), B=(2,1,0,1) intersects at t=0.5, position (1,0.5,0,1); attribute values 0 and 1 interpolate to 0.5.",
+    "verification": "Use one fully outside primitive and one crossing x=w, compare expected clipped silhouette and interpolated color; distinguish incorrect perspective division from edge quantization."
+  },
+  "culling": {
+    "ref": "doc:isp-pbe.md",
+    "management": "The signed projected area and configured front-face orientation classify a nondegenerate triangle. Culling is distinct from clipping: an inside-facing triangle can be discarded without moving its vertices. A coordinate-system reflection changes the sign of winding.",
+    "example": "A=(0,0), B=(4,0), C=(0,4) has signed double area +16; swapping B/C gives -16.",
+    "verification": "Draw both orientations with FRONT, BACK and disabled culling. Check that orientation changes only the selected triangle and depth remains unchanged where culled."
+  },
+  "scissor": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_gl_framebuffer_rect.h#vitrail_gl_framebuffer_rect",
+    "management": "The helper clips half-open unsigned rectangles to the framebuffer and classifies invalid, empty, partial or full coverage. Vitrail's historical scratch-resolve route preserves original viewport and limits the returned copy region, rather than claiming arbitrary ISP scissor encoding.",
+    "example": "64×64 with rectangle [10,45) × [12,49) contains 35×37 = 1,295 pixels; 2,801 other target pixels must remain intact.",
+    "verification": "Test empty and fully outside rectangles, clipping beyond the right edge and partial writes with distinct exterior/depth sentinels. Historical 589,824 comparison is scoped, not all scissor states."
+  },
+  "subpixel": {
+    "ref": "doc:isp-pbe.md",
+    "management": "Subpixel precision concerns quantization of geometric edges relative to pixel sample centers. The actual hardware coordinate representation and edge rule must be calibrated independently of numerical API state such as GL_SUBPIXEL_BITS.",
+    "example": "A 1/16-pixel displacement moves a coordinate by 0.0625. Translation from x=10.4375 to x=10.5 crosses a nominal center at 10.5; inclusion still depends on the oriented shared-edge rule.",
+    "verification": "Historical R142 compared 64 physical triangles and 262,144 pixels exactly. Extend with shared edges at several slopes and fractional positions; do not infer a bitfield from the result."
+  },
+  "interpolation": {
+    "ref": "doc:polygon-walkthrough.md",
+    "management": "Screen-space barycentric weights follow signed opposite-edge areas. Perspective interpolation divides weighted a/w by weighted 1/w; fragment inputs must match linked stage positions/component roles. Flat values follow separate provoking rules.",
+    "example": "For equal screen weights (1/3,1/3,1/3), attributes (0,0,1), w=(1,1,2), the perspective-correct attribute is (1/6)/(5/6)=0.2, not 1/3.",
+    "verification": "Use vertices with different w and nonconstant attributes. Compare selected interior samples against the calculated value, then preserve exterior and compare linked two-varying cases."
+  },
+  "flat-color": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_shader_ir_fragment_flat_color_input",
+    "management": "The public classifier identifies a bounded flat-color fragment-input semantic pattern; it is not a hardware flat-shading opcode. A constant fragment shader, a linked flat varying and a smooth varying coinciding numerically are distinct shader contracts.",
+    "example": "A triangle with vertex colors red, green, blue has ideal equal-w centroid RGB (1/3,1/3,1/3); flat provoking red instead yields (1,0,0).",
+    "verification": "Use different colors per vertex and examine interior, not only vertices or clear pixels. Changing provoking rule must not alter geometry or target layout."
+  },
+  "depth": {
+    "ref": "doc:isp-pbe.md",
+    "management": "A fragment compares incoming window-depth against stored depth when enabled; writes are separately masked. Clear and render operations require the packed aspect layout and correct preservation of unused or stencil bytes.",
+    "example": "With stored depth 0.7 and incoming 0.4, LESS passes; with depth writes disabled the stored value remains 0.7, not 0.4.",
+    "verification": "Use overlap with red/green depths in both orders and test LESS, GREATER and disabled writes. Read back depth as well as color; observe R123 bounded aspect evidence only."
+  },
+  "depth-range": {
+    "ref": "doc:draw.md",
+    "management": "Map NDC z to the configured window-depth interval; polygon offset adds a slope-dependent term plus a representable-depth term under applicable state. Exact device bias representation and arithmetic require native validation.",
+    "example": "For range [0.25,0.75] and NDC z=-0.5, zwin=0.25+(0.5/2)×0.5=0.375. Historical R43 reported a scoped 4,096-unit Z24 decrement per affected pixel.",
+    "verification": "Hold geometry and depth function constant, vary range and bias independently; compare exact recorded depth for scoped positive and negative offsets."
+  },
+  "stencil": {
+    "ref": "doc:isp-pbe.md",
+    "management": "Stencil compare uses reference and compare mask; choose the fail/depth-fail/pass update, then apply write mask. Packed depth/stencil resources must preserve the nonwritten aspect.",
+    "example": "Old stencil 0xA5, replacement 0x3C, write mask 0x0F gives 0xAC. A compare mask 0xF0 and reference 0xA0 would pass EQUAL on the old value.",
+    "verification": "Use front/back winding and distinct fail/depth-fail/pass cases; check all packed words and depth preservation, not only final visible color."
+  },
+  "blending": {
+    "ref": "doc:isp-pbe.md",
+    "management": "Blend consumes prior destination color, source output, factors and RGB/alpha equations. Attachment color format, alpha and ordering are part of admission; transparent operations cannot simply be reordered as opaque HSR.",
+    "example": "Source red α=0.25 over blue with SRC_ALPHA/ONE_MINUS_SRC_ALPHA yields (0.25,0,0.75), near (64,0,191) for ideal RGBA8 RGB.",
+    "verification": "Test noncommutative draw order and distinct alpha factors, using nonopaque destination and separate color masks. R44 lightmap/additive examples are specific scopes."
+  },
+  "color-mask": {
+    "ref": "doc:isp-pbe.md",
+    "management": "Color mask controls which components an operation may update. A mask over logical RGBA is not a native byte mask until target format and component layout are established.",
+    "example": "Old RGBA (10,20,30,40), new (200,150,100,50), red+alpha enabled yields (200,20,30,50). BGRA stores blue, green, red and alpha bytes in that order.",
+    "verification": "Run clear and shader draw with single-channel and mixed masks over nonuniform initial pixels. Verify preserved masked channels and exterior independently."
+  },
+  "alpha-test": {
+    "ref": "doc:usse.md",
+    "management": "Legacy alpha comparison and shader discard are distinct frontend semantics; both can suppress fragment output. A cutout cannot be treated as unconditionally depth-writing opaque geometry before the shader determines discard.",
+    "example": "For threshold 0.5, incoming alpha 0.2 is rejected under GREATER while 0.8 passes. The rejected fragment must not overwrite previous color or depth.",
+    "verification": "Use a two-color texture with alpha below/above threshold, render overlapping geometry and compare both color and stored depth; preserve blending state to isolate discard."
+  },
+  "multisample": {
+    "ref": "doc:isp-pbe.md",
+    "management": "A multisampled attachment has per-sample coverage and potentially per-sample depth/stencil state. Resolve semantics and sample positions must be validated independent of the ordinary single-sample draw. The public path does not establish native MSAA.",
+    "example": "An illustrative 4-sample edge covers two samples with opaque red over black; a simple equal-weight resolve yields half red. That is an oracle example, not SGX sample placement.",
+    "verification": "Qualify actual supported sample counts, edge sample coverage, masked updates and resolve destination. Reject unsupported counts instead of advertising them."
+  },
+  "queries": {
+    "ref": "doc:kernel-execution.md",
+    "management": "Occlusion or timing queries associate an interval with the correct context and execution generation. Availability and result retrieval must not expose stale data from a prior query; raw IRQ/events do not substitute for a query counter.",
+    "example": "Two sequential query objects Q7 and Q8 can complete independently; a result identified as Q7 must never mark Q8 available. An empty occlusion interval expects zero in an API-semantic example.",
+    "verification": "Compare a fully occluded primitive, a visible one and an empty interval, then test interleaved clients and delayed result availability. No hardware query encoding is published."
+  },
+  "render-pass": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_render_pass.h#remesa_render_pass_finish",
+    "management": "The checked render-pass model associates a writer ticket and content generation with load/preserve/discard and store outcomes. A pending writer forbids CPU overwrite; finish requires the matching receipt, not merely an elapsed timeout.",
+    "example": "A texture target initialized at generation 5 becomes a candidate writer for serial 9; a receipt for serial 8 cannot publish its new content. Exact model state changes depend on validated ticket.",
+    "verification": "Run test_render_pass.c including rejected stale receipt, paired finish, cancellation and failure. Physical render-pass qualification still requires actual consumer generation."
+  },
+  "clear": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_color_clear_contract.h#vitrail_clear_color_plan",
+    "management": "The clear lease/plan validates the target, dimensions/pitch and the operation receipt independently of a regular shader draw. Clearing alpha-bearing BGRA cannot be treated as opaque BGRX; depth/stencil masks and scissor remain separate.",
+    "example": "For 64×64 tightly packed BGRA8, 4,096 pixels occupy 16,384 bytes; clear (R,G,B,A)=(255,0,64,128) gives bytes 40 00 FF 80 in hex per pixel.",
+    "verification": "Compare BGRA channels including alpha, unchanged depth and masked/clipped regions; R143 physical color clear identifies the bounded route, not all clears."
+  },
+  "framebuffer": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_render_pass.h#remesa_render_pass_admit",
+    "management": "Framebuffer completeness and target admission require matching dimensions, format, layouts and retained references. Renderbuffer attachment, texture attachment and Xorg pbuffer have different ownership and presentation semantics.",
+    "example": "Color 64×64 RGBA8 and depth 64×64 Z24S8 each need 16,384 logical bytes. Replacing depth with 32×32 cannot silently reuse the same paired-scene plan.",
+    "verification": "Test incomplete attachment combinations before issue, then qualified render targets and exact readback/presentation. Keep pbuffer export distinct from FBO rendering."
+  },
+  "readpixels": {
+    "ref": "repo:vitrail-3D/vitrail_dmabuf_snapshot.h#remesa_dmabuf_read",
+    "management": "Readback requires retired visible data and correct source pitch, offset, format and pack orientation. The DMA-BUF snapshot helper is a software snapshot route, not proof of the native render itself.",
+    "example": "For conventional default pack alignment 4 and RGB bytes for width 5, logical row is 15 bytes, packed row stride 16; two rows reach 31 exclusive bytes if no trailing padding is written.",
+    "verification": "Use odd-width rows and distinct per-row/channel data; verify exact returned bytes, pack padding and error on unsupported layout. Historical official read_pixels case passed a scoped physical route."
+  },
+  "flush": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/resource.h#remesa_resource_retire",
+    "management": "Flush schedules pending work as required by the API, while finish establishes completion of relevant earlier operations. The public lifetime model requires explicit matching retirement and separate publish; a flush-success status is not a final fence.",
+    "example": "If operation 11 is pending and a later API flush returns, resource unmap must still be refused until the authenticated completion for 11 and relevant consumers retire.",
+    "verification": "Run the public driver-lab ordering cases, then a physical flush/finish sequence followed by dependent readback; reject delayed or mismatched receipts."
+  },
+  "texture-image": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_validate_desc",
+    "management": "The portable texture model admits a checked RGBA8/BGRA8 descriptor, owns ordinary backing, and keeps transfer lifetime separate from device sampling. Real texture creation additionally needs exact format, target, level and layout support.",
+    "example": "A 64×32 tightly packed RGBA8 level needs 8,192 bytes. A physical layout with padding uses its actual checked pitch, not this nominal size.",
+    "verification": "Run test_texture_contract.c for descriptor and lifetime errors, then separately validate GPU upload/sample with nonuniform channel data."
+  },
+  "texture-update": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_upload",
+    "management": "A host upload validates rectangle, stride and capacity and must not overwrite a pending writer. New content invalidates any cached representation of the prior generation; the native transfer path needs a matching visibility contract.",
+    "example": "A 3×2 RGBA8 subimage with source row stride 16 needs bytes through 28 exclusive. At target (5,7), only six texels change; surrounding padding and texels are distinct.",
+    "verification": "Test too-small source size, delayed writer and partial rectangle then read all bytes. Physical reuse/pressure must be observed on the paired actual texture path."
+  },
+  "texture-cube": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_cube_atlas.h#remesa_cube_pack",
+    "management": "The published atlas packs six faces in GL order into centered padded cells. It repeats edge texels and leaves unused cells deterministic; the actual face selection and projection must occur in the shader for native sampling.",
+    "example": "For N=64, atlas size is 8N×4N=512×256; BGRA storage is 524,288 bytes versus 98,304 bytes for six original faces. This is a software layout cost, not a hardware cube limit.",
+    "verification": "Run test_r95_cube_atlas.c for all cells, edge replication and channel order; qualify six physical face directions and seams independently."
+  },
+  "texture-filter": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_sample_nearest",
+    "management": "The host reference demonstrates nearest sampling with bounded state; a native linear path needs independent source texel address, weighting and hardware sampler encoding. Filter and wrap are separate sampler states.",
+    "example": "A one-dimensional pair with colors 0 and 1 sampled halfway between their texel centers ideally yields 0.5 under linear filtering, whereas nearest selects one value.",
+    "verification": "Use high-contrast neighboring texels, sample centers, half-texel positions and edges. Compare native R46-style nearest and linear outputs separately; host sampler is not a GPU fallback."
+  },
+  "texture-wrap": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_sampler_state.h#remesa_sampler_state_validate",
+    "management": "Normalized coordinates outside [0,1] are interpreted by wrap policy. Clamp, repeat and mirrored repeat need distinct behavior, including interpolation across boundaries; the public software validator only admits its coded subset.",
+    "example": "For repeat, s=-0.25 has fractional position 0.75; clamp-to-edge instead selects the near-edge texel. Sampling exact s=1 under repeat returns to the first period.",
+    "verification": "Use different colors at both edges and negative/greater-than-one coordinates with both filter modes. A uniform image cannot reveal incorrect wrap behavior."
+  },
+  "texture-mip": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture_binding.h#remesa_texture_view_level_storage",
+    "management": "Track dimensions, layout, offset and live level for every mip. An LOD selection is a shader/sampler contract; an allocation of all mip images proves no level fetch.",
+    "example": "For 64×32, levels until 1×1 contain 2048+512+128+32+8+2+1=2731 texels, 10,924 tightly packed RGBA8 bytes before alignment.",
+    "verification": "Use distinct colors per mip and verify which level contributes for selected minification. Test missing levels, offset overflow and row padding."
+  },
+  "texture-npot": {
+    "ref": "doc:memory-formats.md",
+    "management": "Non-power-of-two dimensions affect level sizes and ES2 completeness rules. Allocation and filtering availability are separate; do not expose an extension on the basis of size acceptance.",
+    "example": "A 3×5 RGBA8 image uses 60 logical bytes. Its mathematical mip chain 3×5, 1×2, 1×1 contains 18 texels, 72 bytes; completeness and filter/wrap rules still apply.",
+    "verification": "Test 3×5 clamp+nearest first, then independently qualify repeat or mip filters according to API/extension requirements. Keep unsupported combinations explicit."
+  },
+  "texture-pvrtc": {
+    "ref": "repo:vitrail-3D/experimental/pvrtc/pvrtc_api_payload.h#remesa_pvrtc_api_size",
+    "management": "The original host helper implements public PVRTC API storage-size/admission rules, including minimum compressed extents. It neither decompresses nor emits a native descriptor.",
+    "example": "For a 16×16 PVRTC v1 4-bpp image, nominal payload is 16×16×4/8=128 bytes; small dimensions must honor the format's minimum storage footprint.",
+    "verification": "Run test_pvrtc_api_payload.c covering exact/short/full-update sizes and invalid dimensions. A physical sampling pattern is mandatory before declaring the extension enabled."
+  },
+  "texture-float": {
+    "ref": "doc:usse.md",
+    "management": "Floating-point texture support is a compound feature: memory format, native sampling conversion, filtering and renderability may have different constraints. A half-float storage type is not evidence of floating-point arithmetic or linear filtering.",
+    "example": "A 32×16 RGBA16F image has four 16-bit components per texel, total 4,096 logical bytes; RGBA32F doubles it.",
+    "verification": "Test exact input bit patterns for ±0, finite values, conversion and nearest sampling, then separately qualify linear filtering and rendering. No native float-texture descriptor is established here."
+  },
+  "texture-multi": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_sampler_state.h#remesa_sampler_fragment_metadata_snapshot",
+    "management": "Each bound view and sampler needs its own stage slot, immutable metadata and storage lifetime. A repeated texture sampled twice can share backing but not accidentally share a different sampler's state.",
+    "example": "For colors (1,0.5,0) and (0.5,1,1), componentwise multiplication gives (0.5,0.5,0); swapping texture roles under a noncommutative subtraction would expose binding order.",
+    "verification": "Use distinct texture state and UVs per slot, vary sampler count and check both accepted and rejected binding combinations. Historical multi-sampler scope is not the full advertised API matrix."
+  },
+  "texture-vtf": {
+    "ref": "doc:native-encoders.md",
+    "management": "Vertex fetch from texture needs a stage-specific sampling opcode, linkage, storage and task resource contract distinct from fragment sampling. Current public materials do not establish the target's complete vertex-texture path.",
+    "example": "A heightmap-driven vertex would consume a sampled scalar h at a vertex and emit position y+h; a fragment-only sample cannot change the triangle's geometry.",
+    "verification": "Use geometry displacement and verify resulting silhouette before advertising vertex samplers; preserve the stage's zero-capability behavior until the paired route is proven."
+  },
+  "texture-copy": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_copytex_plan.h#vitrail_copytex_plan",
+    "management": "Plan checked source and destination subrectangles with format and byte extents. An arithmetic copy plan is not permission to issue a 3D or 2D transfer until alias, generation and lifetime are resolved.",
+    "example": "Copy a 16×8 RGBA8 region to offset (5,7); 128 pixels or 512 logical bytes are copied, but each source/destination row follows its own stride.",
+    "verification": "Use distinct coordinate-coded pixels and nonzero offsets; test clipping, source/destination bounds, alias and untouched target exterior."
+  },
+  "texture-feedback": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_attach_writer",
+    "management": "Sampling a previous render target requires its exact writer generation to retire and become visible. The texture model attaches a writer and waits through the caller's callback; terminal uncertainty quarantines the content.",
+    "example": "A writer at serial 41 remains attached if its wait reports EAGAIN; a success for the exact writer can clear the dependency, but a stale cached copy from generation 40 is still wrong.",
+    "verification": "Exercise pending wait, terminal error and quarantine teardown in test_texture_contract.c; physically render a changing nonuniform image, then sample the updated generation."
+  },
+  "nir-lowering": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.c#remesa_shader_ir_lower",
+    "management": "Lower API-linked shader semantics into the project IR without assigning native opcode numbers to IR enums. Preserve types, input semantics, control flow and output role; unhandled operations must fail explicitly.",
+    "example": "The scalar expression out=a×b+c has multiply/add dependencies; replacing it by a fused operation can change rounding and must obey the permitted precision contract.",
+    "verification": "Run test_shader_ir.c for matching semantic patterns and rejected operations, then compare real output for the exact native linked shader."
+  },
+  "vs": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_shader_ir_vertex_layout",
+    "management": "The vertex-layout query identifies admitted semantic inputs and component mapping. The native VS must produce correct clip position and linked exports; a projected host triangle alone does not cover vertex instruction generation.",
+    "example": "A transform with x'=2x+0.25 maps input x=0.25 to 0.75 before homogeneous division; a constant-position shader would fail that geometry-dependent test.",
+    "verification": "Use varying positions, transform constants and color export, comparing moved silhouette and interior interpolation. Preserve the FIRE #3 reference."
+  },
+  "fs": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_shader_ir_fragment_color",
+    "management": "The fragment-color semantic query is a bounded software representation. A native fragment program consumes linked interpolants, literals and sampler results, and writes the correct target channel layout.",
+    "example": "If input color (0.2,0.6,1.0) is multiplied by 0.5, ideal output RGB=(0.1,0.3,0.5); an alpha constant is separate.",
+    "verification": "Use nonuniform fragment inputs and compare each output channel, preserving unchanged exterior and depth. Selected R135/R136 physical fixtures do not establish arbitrary shaders."
+  },
+  "register-banks": {
+    "ref": "repo:vitrail_ddk/reference/helpers/vitrail_program_registers.h#remesa_use_base_fields",
+    "management": "Distinguish operand roles PA/SA/TEMP from code-base bank selectors and logical stage output. Public code-base field representation does not supply operand addressing, physical bank widths or instruction register rules.",
+    "example": "The code-base numerical register selector can describe bank 3, while a shader's temporary value t3 is a completely different namespace. Do not serialize one into the other.",
+    "verification": "Test launch-field arithmetic with the public helpers and independently qualify operand bank semantics using distinct input/constant/temp values. No full operand map is published."
+  },
+  "arithmetic": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_ir_op",
+    "management": "The typed IR enumerates semantic operations, not hardware opcodes. Compiler scheduling must preserve producer/consumer dependencies and numerical rules for separate versus fused operations.",
+    "example": "Example multiply 0.25×0.5=0.125, then add 0.125 = 0.25; choose nontrivial values near rounding boundaries to distinguish fused and separate cases.",
+    "verification": "Use independent arithmetic reference vectors, test sign and precision boundaries, then match native output. A successful IR validation is not ISA admission."
+  },
+  "special-math": {
+    "ref": "doc:usse.md",
+    "management": "Special arithmetic often uses approximations with constrained numerical domains and dependency behavior. Record the exact supported form and exceptional-value semantics without inferring a particular hardware opcode from the operation name.",
+    "example": "For x=4, sqrt(x)=2 and inverse sqrt=0.5; x=0 or negative inputs require the API's permitted results and cannot inherit the same finite-domain oracle.",
+    "verification": "Historical R136 square-root scope is a starting point. Test powers of four and intermediate finite values before special/exceptional cases; record observed error tolerance."
+  },
+  "conversion": {
+    "ref": "doc:memory-formats.md",
+    "management": "Packing and unpacking transfer numerical values between types and physical format layout. Saturation, truncation and rounding are distinct policies; BGRA byte ordering is not a shader swizzle opcode.",
+    "example": "Ideal UNORM8 nearest conversion of 0.25 is 64; logical RGBA (64,128,192,255) occupies byte sequence C0 80 40 FF in BGRA8.",
+    "verification": "Use endpoints, half-way values and differently colored channels across upload, shader output and readback. Do not generalize packed-format tests to arbitrary conversion instructions."
+  },
+  "predicates": {
+    "ref": "doc:native-encoders.md",
+    "management": "A predicate must suppress the selected operation's result and applicable side effects when disabled. Conditional control flow has distinct program-order/merge rules; the target machine selectors and encoding are not independently established.",
+    "example": "A semantic select p?7:3 returns 7 for true and 3 for false. For a conditional write, previously initialized value 3 must survive when p is false.",
+    "verification": "Test both branches, nested conditions and data-dependent values; compare termination and output on the actual target only after encoding is established."
+  },
+  "uniforms": {
+    "ref": "repo:vitrail-3D/vitrail_nir_uniform.h",
+    "management": "Uniform API locations, scalar components, live values and secondary storage have different representations. The linker must account for reserved/prefix fields and disallow an out-of-range update while preserving valid neighbors.",
+    "example": "Three vec4 uniforms represent 12 scalar values or 48 bytes if stored as raw 32-bit scalars; hardware SA packing may add other state and is not inferred from this count.",
+    "verification": "Change one component per draw with distinct neighboring uniforms and compare native output, then check unsupported indexing and resource pressure. R130 scalar scope is bounded."
+  },
+  "varying-link": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_shader_ir_vertex_input",
+    "management": "Stage linkage identifies semantic location, component, precision and interpolation role. A fragment stage must consume the matching vertex export; a constant color cannot reveal a swapped varying lane.",
+    "example": "Two varyings at logical locations 0,1 containing (0.2,0.8) and (0.9,0.1) must not be exchanged; a shader calculating their difference exposes incorrect mapping.",
+    "verification": "Use unique components per vertex, two independently changing varying groups, check perspective interpolation and incorrect linkage refusal. R136 is limited to its physical pairing."
+  },
+  "pds-task": {
+    "ref": "doc:native-encoders.md",
+    "management": "Separate retained PDS DATA and CODE from the linked USE entry plan. Task interpretation includes input transfer, destination semantics, ordering and actual dispatch; register base arithmetic supplies no task instruction grammar.",
+    "example": "A three-vertex interleaved position/color array at 32-byte stride has 96 initialized bytes. Position-only fetches at offsets 0,32,64 with size 16 end at 80, not 48.",
+    "verification": "Compare actual transferred vertex outputs and exact native job evidence for a verified task; detect stride mismatch using distinct colors in intervening bytes."
+  },
+  "usse-encoding": {
+    "ref": "repo:vitrail_ddk/reference/helpers/vitrail_program_registers.h#remesa_use_base_pack_address",
+    "management": "The public helper packs the numerical USE base register using a documented historical CPU packing operation. This is a checked launch register codec, not a machine ISA encoder; complete opcode/modifier forms remain unresolved.",
+    "example": "Synthetic 128-byte aligned base 0x10000 becomes raw address field 0x200, vertex data-master value zero. The full shader body and task control are absent.",
+    "verification": "Run native-field-lab.sh and reference/helpers/check.sh; both host arithmetic only. Require an independently sourced instruction form, exact golden words and physical output for future qualification."
+  },
+  "pds-encoding": {
+    "ref": "repo:vitrail_ddk/reference/helpers/vitrail_program_registers.h#remesa_pds_base_pack",
+    "management": "The public execution-base codec admits an address aligned to the documented 1 MiB base field. The actual PDS program alignment, DATA/CODE structure and task opcodes cannot be derived from that base-field success.",
+    "example": "0x00100000 is an aligned synthetic base; 0x00100001 is not. Neither value establishes a fetched or executable PDS image.",
+    "verification": "Run launch helper positive/negative cases and preserve unchanged output on refusal. A separate physical PDS task corpus needs verified bytes, source semantics and completion."
+  },
+  "shader-cache": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_shader_storage.h#remesa_shader_storage_create",
+    "management": "The immutable storage API owns candidate bytes and linkage metadata; a cache key must cover every relevant shader/link/layout/profile identity rather than only source pointer. Candidate storage is not executable admission.",
+    "example": "If programs P and Q share VS but use distinct FS sampler layouts, their compiled fragment/task cache identities must differ. Mutating the original input after storage creation must not change retained bytes.",
+    "verification": "Run test_shader_storage.c for immutable copies, references, range and validation. Then compare cold/warm timings with identical paired hardware workloads and no stale program reuse."
+  },
+  "vdm": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/draw_packet.h#remesa_draw_packet",
+    "management": "The public semantic draw packet keeps projected vertices and indices separate from target-native VDM execution. Native VDM grammar must define primitive kind, index/vertex descriptors, task references and termination without using software structure IDs as opcodes.",
+    "example": "Three U16 indices occupy six bytes; a software draw record contains additional counts and positions. Neither byte length says how many native VDM words are required.",
+    "verification": "Validate counts, spans and topology in the published host model; require independently authorized VDM encoding and physical linked output before submission."
+  },
+  "ta": {
+    "ref": "doc:pipeline.md",
+    "management": "TA bins transformed geometry into intermediate screen regions. Bounding rectangles estimate potentially affected tiles but an actual tile list must represent valid primitive membership, state and resource bounds.",
+    "example": "In a hypothetical 32×32 grid, 1280×800 gives 40×25=1,000 tile positions; this illustrates the arithmetic only, not a measured SGX535 tile dimension.",
+    "verification": "Vary primitive extent and overlap at constant output area; compare full image and retained parameter resources. Tile dimension, list grammar and TA counters require specific evidence."
+  },
+  "parameter-buffer": {
+    "ref": "doc:gpu-architecture.md",
+    "management": "The parameter buffer retains intermediate geometry and tile references between the tiler and subsequent rendering work. Capacity cannot be estimated solely by framebuffer bytes because references increase with primitive coverage and scene organization.",
+    "example": "If a mathematical primitive overlaps four tiles, a conceptual tile list needs up to four references; actual SGX list entry size is unknown and must not be assumed.",
+    "verification": "Test increasing geometry and tile intersections under a fixed target, distinguish explicit pressure refusal from issued errors, and retain intermediate BOs until qualified final retirement."
+  },
+  "isp": {
+    "ref": "doc:isp-pbe.md",
+    "management": "The ISP functional stage determines coverage and visibility with depth/stencil state before eligible fragment shading. Alpha discard and blending impose dependencies; public architectural responsibilities do not determine exact hardware register fields.",
+    "example": "For projected triangle A=(0,0),B=(4,0),C=(0,4), sample P=(1,1) gives positive edge values 4,8,4. Shared-edge equality needs the agreed rule.",
+    "verification": "Use overlapping depth, scissor, stencil and discard separately; compare sample locations, both packed aspects and exterior guards after actual completion."
+  },
+  "pbe": {
+    "ref": "doc:isp-pbe.md",
+    "management": "The pixel backend stores logical shader results into an attachment representation. Destination format, stride, offset, store direction and masks must correspond to the actual mapping; native PBE words remain a separate unknown grammar.",
+    "example": "A 64×64 BGRA8 target with 320-byte pitch reaches byte 63×320+256=20,416 exclusive, not 16,384. Logical red must land in its defined byte.",
+    "verification": "Compare color/alpha, padding and packed depth/stencil across target formats; retirement with unexpected bytes is failure, not PBE qualification."
+  },
+  "dpm": {
+    "ref": "doc:performance-and-errata.md",
+    "management": "Dynamic parameter resources need accounted capacity and lifetimes across TA/render stages. Historical large full-buffer clearing was costly; reuse requires proven ownership, no stale visibility and final retirement. Exact DPM silicon telemetry is unresolved.",
+    "example": "Two 32 MiB buffers total 67,108,864 bytes; clearing both four times/s would write 256 MiB/s before cache/bus overhead.",
+    "verification": "Record actual allocations, high-water marks and clear time under matched physical workloads; test memory exhaustion, cross-client isolation and ambiguity without raising an arbitrary cap."
+  },
+  "scene": {
+    "ref": "repo:vitrail-krn/review/remesa_gem_scene_packet.inc",
+    "management": "Typed scene preparation resolves metadata into owned resources under kernel validation. Keep software roles, exact spans, admitted operation profile and stage lifetime together; metadata length is not native hardware list termination.",
+    "example": "Historical software compact metadata size 144+24U+32W bytes; U=2 and W=1 gives 224 bytes, not proof of a 224-byte VDM stream.",
+    "verification": "Validate unknown schema, missing binding, wrong owner and invalid ranges before issue; compare exact pixels and matched completion for the admitted scene profile."
+  },
+  "register-map": {
+    "ref": "repo:vitrail-3D/beta-core/regs/vitrail_sgx535_event_fields.h#vitrail_sgx535_decode_events",
+    "management": "The event decoder interprets public status field snapshots in software without touching hardware. Keep register-space offset, field identity and read/write safety separate; raw events cannot authorize an arbitrary live access.",
+    "example": "A 32 KiB aligned MMIO window has 8,192 numerical 32-bit locations, not necessarily 8,192 implemented or safe-to-read registers.",
+    "verification": "Run test_event_fields.c and published-header comparison; any physical observed register access must occur through the known owner and separately qualified contract."
+  },
+  "init": {
+    "ref": "doc:bringup-manual.md",
+    "management": "The device owner establishes power, mappings, queues and safe interrupt state before admitting work; exact hardware boot order is target-dependent. A valid PCI identity alone does not prove a working SGX execution backend.",
+    "example": "A new context generation after a recovery boot must not accept a completion receipt from its predecessor even if the same numerical object IDs are reused.",
+    "verification": "Verify exact target identity and known-good reference rendering after initialization/resume; refuse unsupported revisions, preserving original boot recovery and separate video ownership."
+  },
+  "bo": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/resource.h#remesa_resource_init",
+    "management": "The original host ownership model begins from a nonzero identity and byte length, maps it with alignment, and keeps its operation state separate from readable publication. A real kernel resolves file-owned GEM handles and backing independently.",
+    "example": "A 4,096-byte BO at GPU VA 0x10000 can cover [0x10000,0x11000); access starting at offset 4092 with size 8 crosses the end.",
+    "verification": "Run driver-lab.sh with invalid ranges and busy unmap; test kernel handle ownership using distinct clients before claiming physical isolation."
+  },
+  "mmu": {
+    "ref": "repo:vitrail_ddk/tools/native-fields.h#vd_va_split",
+    "management": "Public Linux v5.10 SGX-side software decomposes 32-bit byte addresses as directory/table/offset 10/10/12 bits for 4 KiB pages. The checked PTE codec covers valid/RO/WO/cached numerical flags; actual DMA page ownership is separate.",
+    "example": "VA 0x01234567 gives directory 4, table 0x234, offset 0x567. A span of two bytes at 0x003FFFFF crosses a directory boundary.",
+    "verification": "Run native-field-lab.sh: 1,048,576 VA and 6,291,456 PTE round trips and 4,090 refusals. These establish field arithmetic, not live translation/cache behavior."
+  },
+  "mapping": {
+    "ref": "repo:vitrail-krn/review/r140/test-policy.c",
+    "management": "CPU mapping lifetime, GPU mappings and backing references need independent ownership. Retaining a cached vmap can reduce redundant work but must never keep or return a pointer after backing changes or retire is ambiguous.",
+    "example": "Two maps of the same still-owned cached BO may reuse a mapping; if backing generation changes from 9 to 10, the old cached mapping must not be returned as current.",
+    "verification": "Reproduce R140 host policy tests and scoped physical retained-mapping regression; exercise concurrent map/unmap and terminal error teardown separately."
+  },
+  "layout": {
+    "ref": "repo:vitrail-3D/vitrail_dmabuf_snapshot.h#remesa_dmabuf_layout",
+    "management": "Linear images describe pitch, plane offset, format and actual backing span. Tiled/compressed/multiplane format calculation is a different contract; a linear offset formula does not describe twiddled SGX tiles.",
+    "example": "1280×800 BGRA at tight pitch 5120 occupies 4,096,000 bytes; pitch 5184 reaches 4,147,136 exclusive for visible rows.",
+    "verification": "Use padded pitch and nonzero offsets, verify last row and reject overflow. Compare exact layout/control path for each actual target format."
+  },
+  "relocation": {
+    "ref": "repo:vitrail_ddk/reference/helpers/vitrail_program_registers.h#remesa_use_entry_prepare",
+    "management": "A relocation joins an already retained allocation with a checked entry offset/length and hardware data role. Published helper models a historical software entry window, not execution authentication. Unknown control bits remain absent.",
+    "example": "A 512 KiB window begins at base; entry offset 0x1000 and program size 0x100 fit its numerical span, while an interval crossing the admitted window must fail.",
+    "verification": "Run launch helper bounds and pair tests, including unrepresentable offset or overlapping program ranges, then verify ownership separately before native use."
+  },
+  "cache": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_wait",
+    "management": "A texture write becomes usable only after the exact writer retires and visibility is established. Software wait callbacks and native cache operations are separate; a cached CPU view may not contain the new GPU generation.",
+    "example": "If a texture contains generation 4 before a GPU write and generation 5 afterward, reading the old cached copy yields stale data even if both mappings are valid.",
+    "verification": "Use distinct content epochs and readback/copy in alternating producer-consumer order; pending and terminal wait failures must not expose invalid content."
+  },
+  "dma": {
+    "ref": "doc:kernel-execution.md",
+    "management": "Pinning pages and obtaining DMA addresses precede safe device access. Retain all mappings and references until the device quiesces for the matching job; DMA direction and visibility contracts are distinct from CPU pointer values.",
+    "example": "A 4,096-byte first page plus a second page are required for an access from offset 4092 of length 8, even if the first mapped page is valid.",
+    "verification": "Test cross-page ranges, read/write access roles and retirement; no real DMA is established by the host PTE arithmetic or a CPU memcpy."
+  },
+  "import": {
+    "ref": "repo:vitrail-3D/vitrail_dmabuf_shared.h#remesa_shared_open",
+    "management": "Shared-image import requires a real referenced FD, layout and synchronization with producer. The published helper represents a bounded shared-image transfer contract; kernel import and Xorg consumer lifetime remain different.",
+    "example": "A 64×64 32-bpp producer with pitch 320 cannot be imported as pitch 256 merely because width and height match; rows would drift by 64 bytes.",
+    "verification": "Import coordinate-coded pixels and compare exact layout plus fence ordering. Historical R143 physical DRI3 export does not qualify every format/modifier or consumer."
+  },
+  "pressure": {
+    "ref": "repo:vitrail-3D/vitrail_texture_residency.h#remesa_texture_staging_eligible",
+    "management": "The public staging predicate restricts upload-only storage to selected resource bindings, formats and shapes. It is not permission to lower live render target capacity or lose existing texture contents under pressure.",
+    "example": "A sampler-only 1024×1024 RGBA8 level consumes 4 MiB logical storage; four such levels total 16 MiB before mipmaps/padding. A shared or renderable image has additional obligations.",
+    "verification": "Use multiple retained textures near the budget and partial updates; compare previously uploaded data and reject unsupported staging roles. R138 host/QEMU acceptance did not prove physical behavior."
+  },
+  "sync": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/resource.h#remesa_resource_publish",
+    "management": "Retirement and publication are separate state transitions. A retired producer can become readable only through the matching operation and a separately established visibility contract; a fence signal alone cannot authenticate every output.",
+    "example": "Operation 7 retires; reading before publish remains UNPUBLISHED. Publishing with a matching ID makes the validated span readable, subject to actual consumer ownership.",
+    "verification": "Run driver-lab.sh stale receipt and before/after publish tests, then test real fences and DRI3/Present identity, not only API return success."
+  },
+  "concurrency": {
+    "ref": "repo:vitrail-krn/review/remesa_render_sync.inc",
+    "management": "Reservation synchronization must prevent conflicting writers and maintain references when issuance is uncertain. Host resource handles are per-owner; numerical equality between handles is not shared authority.",
+    "example": "Client A handle 5 and client B handle 5 may resolve to entirely different BOs; neither may use the other's read/write role without an authenticated sharing path.",
+    "verification": "Exercise two independent clients with overlapping application names, concurrent readers and writers, busy acquisition and teardown while in flight. Full physical matrix remains pending."
+  },
+  "scheduler": {
+    "ref": "repo:vitrail-3D/experimental/burst/vitrail_burst.h#vb_plan",
+    "management": "Burst is a host policy planner for draw batching, latency, pressure and observed retirement; its typed action choices can request waiting or backpressure rather than risking a forced flush. It does not perform hardware scheduling on its own.",
+    "example": "A planning example: two compatible scenes complete in 200 ms total; 100 ms/scene is amortized throughput, not frame latency. Resource and ordering dependencies can prohibit batching.",
+    "verification": "Run test_vitrail_burst.c on histories and invalid appends; then use real compatible draw counts, exact pixel/receipt results and measured consumer presentation as independent physical criteria."
+  },
+  "recovery": {
+    "ref": "repo:vitrail-3D/beta-core/vitrail_texture.h#remesa_texture_retire_quarantine",
+    "management": "A terminal uncertain writer quarantines contents. Teardown-only retirement can establish that a writer no longer accesses backing but cannot reclassify its failed pixels as valid. Distinguish preserved data references from successful output.",
+    "example": "If writer serial 12 fails with an ambiguous error, serial 11 retirement is stale; even successful teardown for 12 cannot make the quarantined image readable again.",
+    "verification": "Run terminal failure and wrong-retirement tests; physically test recovery only through qualified reset/drain and known-good after-state, never by shrinking safety timeouts."
+  },
+  "fill": {
+    "ref": "repo:vitrail-2d/beta-core/vitrail_twod.h#remesa_twod_fill_prepare",
+    "management": "The published native 2D fill planner constructs the admitted surface and rectangle command grammar using source-derived numeric fields. Actual kernel ownership and retirement remain distinct; alpha-bearing and opaque formats cannot be silently conflated.",
+    "example": "A 16×8 rectangle on BGRA8 modifies 128 pixels, 512 logical bytes. A fill of logical red with alpha 0x80 must preserve that alpha representation.",
+    "verification": "Run test_twod_fill.c; physical compare the exact target rectangle, nonmatching exterior, alpha and retired native receipt."
+  },
+  "copy": {
+    "ref": "repo:vitrail-2d/beta-core/vitrail_twod.h#remesa_twod_copy_prepare",
+    "management": "The checked copy producer validates source/destination rectangles, layouts and direction and produces bounded 2D record words. It uses public Linux-derived grammar, not arbitrary 3D packets.",
+    "example": "Copy 20×6 at 4 bytes/pixel moves 120 pixels, 480 logical source bytes and 480 destination bytes, using actual row pitch for both.",
+    "verification": "Run test_public_copy.c for packet/rectangle cases; physically verify nonzero offsets, distinct rows, full comparison and extent refusal."
+  },
+  "overlap": {
+    "ref": "repo:vitrail-2d/beta-core/vitrail_twod.h#remesa_twod_copy_prepare",
+    "management": "If source and destination overlap in the same linear allocation, choose traversal order so writes cannot destroy unread source values. Arbitrary alias layouts or scaled overlaps need separate handling; direction is not sufficient for every alias.",
+    "example": "Source interval x=[0,32) copied to [8,40) in the same row requires right-to-left processing; the reverse move needs left-to-right.",
+    "verification": "Construct coordinate-numbered pixels and copy in all four axis directions, including vertical rows. Compare against a reference snapshot rather than in-place CPU loop ordering."
+  },
+  "clipped-resolve": {
+    "ref": "repo:vitrail-3D/vitrail_scissor_resolve.h#rn_scissor_resolve_plan_build",
+    "management": "The scratch-resolve planner preserves original viewport and derives the clipped copy region. Full snapshot and scoped return copy require matching retirement; a partial resolve cannot discard unaffected destination pixels.",
+    "example": "A 64×64 BGRA full snapshot is 16,384 bytes; resolving 35×37 changes 5,180 logical bytes, not the whole target, before any pitch-related traffic.",
+    "verification": "Check clipped rectangles against an initial patterned surface, including empty/full cases. R132/R133 used two native copies and 3D; call it hardware-assisted, not zero-copy."
+  },
+  "scaled-blit": {
+    "ref": "repo:vitrail-3D/vitrail_blit_rect.h",
+    "management": "A scaled blit maps destination coordinates into a different source sampling lattice. A same-size copy rectangle planner does not establish interpolation or overlap semantics for a scale/flip.",
+    "example": "A 2×2 source expanded to 4×4 by nearest would replicate each source texel to a 2×2 block under the stated ideal mapping; linear filtering produces different interior values.",
+    "verification": "Test magnification and minification with distinct corners, flipped axes, offsets and alias. Reject unqualified scaling instead of silently using a same-size copy."
+  },
+  "mask": {
+    "ref": "repo:vitrail-2d/beta-core/vitrail_copy.h#remesa_copy_mask",
+    "management": "The published mask enum distinguishes complete word, low 24 and high 8-bit transfers. The kernel must pair it with the actual packed aspect format; depth-only and stencil-only paths retain the other field.",
+    "example": "Old 0xAA112233 and incoming 0xBB445566: low24 copy yields 0xAA445566, high8 copy yields 0xBB112233.",
+    "verification": "Test exact packed words and untouched surroundings on source and destination across R119/R120/R123 scoped methods. Do not generalize mask enum into native format bits."
+  },
+  "xorg": {
+    "ref": "doc:presentation.md",
+    "management": "A DDX handles drawable storage and import/export, while DRI3 exchanges buffers and Present schedules display and tracks consumption. Successful rendering in a private BO is not successful window presentation.",
+    "example": "A depth-24 pixmap may use four bytes per pixel; a 1280×800 image at pitch 5120 contains 4,096,000 bytes, not 3,072,000.",
+    "verification": "Exercise R143 pbuffer export/readback and controlled Present with distinct frames, correlate pixmap/FD/serial/idle. VAIO physical desktop qualification remains separate."
+  },
+  "wayland": {
+    "ref": "doc:presentation.md",
+    "management": "Native Wayland/EGL/GBM requires a compatible buffer importer, producer synchronization, compositor rendering and KMS scanout. A Wayland connection or Xwayland client is not native GPU composition evidence.",
+    "example": "A compositor that accepts format A with modifier X cannot safely import the same four-byte layout as modifier Y just because dimensions agree.",
+    "verification": "Run an actual native Wayland client with changing colored frames and prove native GPU retire plus compositor consumer result and release. The broad session remains pending."
+  },
+  "scanout": {
+    "ref": "doc:platform-poulsbo.md",
+    "management": "The display controller reads its own configured memory surface and timing. Rendering, KMS modeset, plane assignment, present latch and scanout release are separate events; preserve the original display state during qualification.",
+    "example": "At 60 Hz an ideal frame interval is 16.67 ms; an updated BO received after the latch can wait until a subsequent display opportunity.",
+    "verification": "Compare actual display modes, monitor frame identity and old-buffer retirement; do not release the old scanout surface solely on rendering completion."
+  },
+  "zero-copy": {
+    "ref": "doc:msvdx.md",
+    "management": "Zero-copy describes an end-to-end path where the producer's original decoded/rendered allocation becomes the consumer's image without an intermediate pixel copy. DMA-BUF alone proves sharing, not the absence of staging.",
+    "example": "For 1280×720 tight NV12, copying to another full image would move 1,382,400 source plus 1,382,400 destination logical bytes; direct sharing avoids that specific data copy.",
+    "verification": "Trace actual buffer identity, format/plane offsets, fences and consumer release. The legacy Overlay2 zero-copy scope does not establish every 3D/app path."
+  },
+  "h264": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_h264.h#remesa_va_h264_validate_picture",
+    "management": "Validate picture parameters and geometry, reference surfaces, IQ matrices and slice extents before converting to a target-specific decode message. H.264 parse-level validity is separate from original Poulsbo firmware ABI qualification.",
+    "example": "For 1280×720 progressive coded geometry, a 16×16 macroblock grid contains 80×45=3,600 macroblocks. Coded/display crop and reference dependencies remain separate.",
+    "verification": "Test SPS/PPS changes, I/P/B picture references, invalid slice bounds and complete picture output hashes. Existing physical legacy decoding is not the independent public transport proof."
+  },
+  "entropy": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h#remesa_vaapi_msvdx_h264_vlc_table_copy",
+    "management": "Entropy decoding is distinct from inverse transform, prediction and decoded output. Public VLC-table copying can establish byte identity, but not hardware entropy state-machine compatibility for all streams.",
+    "example": "The historical independently reproduced VLC table has 520 uint16 entries, exactly 1,040 bytes; its host hash does not prove CABAC execution.",
+    "verification": "Compare table identity against recorded licensed source, then qualify CAVLC/CABAC streams and exact decoded NV12 independently; malformed streams must not overrun input."
+  },
+  "references": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h#remesa_va_surface_reference_get",
+    "management": "The decoded-picture buffer retains reference surfaces across dependent pictures independently of display ownership. Recycle only when no decoder reference, display, export or unresolved writer remains.",
+    "example": "If frame A is displayed and still referenced by picture B, releasing its display reference cannot recycle A. A separate decoder reference count must reach zero first.",
+    "verification": "Run review lifetime tests for reference get/put, display/export retirement and recycle refusal; physically qualify reordered H.264 with reference-dependent output hashes."
+  },
+  "message": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h#remesa_vaapi_msvdx_render_message_encode",
+    "management": "A host envelope has message identity/size and referenced memory; acceptance of compiled software encoding does not establish the corresponding original MTX firmware's command ABI. Keep ring reservation, publish index and completion matching distinct.",
+    "example": "For an illustrative 128-byte ring and 32-byte message, three pending records occupy 96 bytes; exact wrap/padding and empty/full distinction belong to the verified firmware contract, not this arithmetic.",
+    "verification": "Test complete-message reservation, malformed responses and failure/panic cases in the public transport, then qualify original Poulsbo firmware independently before issuing work."
+  },
+  "lldma": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_packet.h#remesa_vaapi_msvdx_lldma_descriptor_encode",
+    "management": "Descriptor encoding follows the public software model with validated roles. Descriptor size, direction, transfer-unit meaning, linked-list termination, pointer location and MMU context need target-specific evidence; a partial producer must remain scoped.",
+    "example": "The reviewed historical public descriptor structure is 32 bytes. Four contiguous descriptors would occupy 128 bytes, not necessarily a legal original-Poulsbo chain.",
+    "verification": "Check bounds and relocation role per descriptor, refuse unresolved transfer fields. Only exact live transfer content and verified final DMA quiescence qualify a physical chain."
+  },
+  "rendec": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_msvdx_state.h#remesa_vaapi_msvdx_h264_baseline_backend_encode",
+    "management": "RENDEC state and intermediate decode resources must be bounded and retained while the device uses them. Public state serialization is profile-specific; its later-generation model is not automatically an original Poulsbo hardware sequence.",
+    "example": "If two separate state windows each occupy 4 KiB, their logical memory is 8 KiB; actual buffer sizes and hardware-address fields must follow the admitted target contract.",
+    "verification": "Validate profile, ownership, state sizes and relocation; compare complete decoded output only after the exact target-generation sequence is independently established."
+  },
+  "nv12": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/transport/remesa_vaapi_contract.h#remesa_va_nv12_layout",
+    "management": "NV12 stores luma and interleaved chroma in two planes with subsampling. The layout planner validates sizes and strides; the output format description does not prove decode or scanout support.",
+    "example": "Tight 1280×720 Y=921,600 bytes, UV=460,800 bytes, total 1,382,400. Each actual plane may have larger pitch/alignment and differing offsets.",
+    "verification": "Test odd-size rejection or defined handling, plane extent/offset, row padding and display chroma orientation. Compare actual decoder NV12 bytes and consumer output separately."
+  },
+  "overlay": {
+    "ref": "doc:msvdx.md",
+    "management": "Overlay2 is display presentation of a decoded surface using the chipset's display path. A surface may remain live for scanout after decoding retires; update latch, color conversion and release require a defined consumer contract.",
+    "example": "At 30 FPS presentation period is 33.33 ms. The historical legacy 29.86 FPS result is measured in its scoped workload, not the independent path's performance.",
+    "verification": "Track decoded frame identity/PTS, output luma/chroma, actual overlay latch and old surface release. Do not recycle until both decode and display consumers retire."
+  },
+  "firmware": {
+    "ref": "doc:msvdx.md",
+    "management": "The MTX is a programmable embedded microprocessor used by MSVDX for video firmware/control. The original firmware interface is distinct from the host driver; loading firmware and communicating with it do not establish independently written replacement firmware or general-purpose compute.",
+    "example": "A synthetic version/size check may verify the expected firmware envelope without interpreting its executable contents. It cannot tell whether a candidate command is compatible with that firmware.",
+    "verification": "Preserve exact version matching, known public envelope and retained buffers. Original video path and independent kernel self-test are separate evidence; no decompiled firmware is needed for this reference."
+  },
+  "prism": {
+    "ref": "doc:msvdx.md",
+    "management": "PRISM-MTX proposes using an otherwise idle programmable MTX for bounded auxiliary tasks. It must remain experimental and separate from decoding, with exclusive ownership and safe return to the video firmware context. It is not a general interface to chipset-management processors.",
+    "example": "For a candidate auxiliary job, measure host preparation+transfer+execution+completion; e.g. 2+3+1+2=8 ms total versus a 5 ms CPU baseline would be slower despite 1 ms embedded execution.",
+    "verification": "Require independently established instruction/transport, one owned context, bounded task, safe interruption and video restore. No current public MTX compute capability is announced; never expose CMC programming."
+  },
+  "vaapi": {
+    "ref": "repo:vitrail_vc/mesa/src/gallium/drivers/vitrail/vitrail_msvdx_picture.h#vitrail_msvdx_picture_prepare",
+    "management": "A Gallium Video frontend translates VA picture/slice parameters into retained surfaces and a validated backend request. API entrypoint acceptance and actual accelerated decode output must be certified separately.",
+    "example": "A picture consisting of two slices with disjoint byte intervals [0,600) and [600,1024) requires 1,024 initialized bitstream bytes; invalid intervals must be refused before decode.",
+    "verification": "Test profile/entrypoint negotiation, context geometry, multi-slice input, invalid references and real decoded surfaces. Historic legacy H.264 is not evidence of complete independent VA-API integration."
+  },
+  "cpu": {
+    "ref": "doc:platform-poulsbo.md",
+    "management": "The Atom constructs driver commands, owns Linux state and shares DDR2 bandwidth with integrated engines through the SCH. Host optimization can dominate submission costs; CPU instruction throughput is distinct from SGX shader speed.",
+    "example": "A nominal 1.33 GHz core has a cycle interval of ~0.75 ns; 1 ms corresponds to 1.33 million cycles at that frequency before scheduling effects. Frequency alone is not performance.",
+    "verification": "Record measured frequency, CPU time and stage wall time on the exact target when evaluating clearing/locking changes; avoid attributing whole ioctl duration to raster."
+  },
+  "ddr": {
+    "ref": "doc:platform-poulsbo.md",
+    "management": "The SCH memory controller services CPU, graphics, video and display data. Logical image traffic and actual transferred bandwidth differ because of caches, alignment, contention and burst behavior.",
+    "example": "One 1280×800 RGBA8 frame is 4.096 MB; 60 full images/s represents 245.76 MB/s of logical reads before any renderer writes or copy overhead.",
+    "verification": "Measure matching workload, affected bytes, elapsed time and stage ownership rather than treating theoretical DDR rate as attained application bandwidth."
+  },
+  "pci": {
+    "ref": "doc:public-registers.md",
+    "management": "PCI enumeration identifies the bound function and exposed resources; internal units are not necessarily independent PCI functions. Kernel GMA500 retains the one owning function and provides evaluated access to internal blocks.",
+    "example": "The public Poulsbo SGX control window lies inside BAR0 at offset 0x40000 with span 0x8000. It is not a physical RAM image or a blanket right to all offsets.",
+    "verification": "Compare read-only PCI identity and mapped-resource bounds to the exact public source; verify one driver owner and never infer safe register access just from the aperture size."
+  },
+  "pata": {
+    "ref": "doc:platform-poulsbo.md",
+    "management": "PATA is an SCH storage interface distinct from GPU memory. Storage delays can dominate loading/builds and hibernation; they do not measure SGX throughput. Board-specific routing and actual drive capability require observed evidence.",
+    "example": "Reading a 60 MiB file at a hypothetical 10 MiB/s takes 6 s before decompression, not a GPU rendering benchmark.",
+    "verification": "Use read-only drive/interface inventory and measured file I/O; do not assume every board exposes the same connector or transfer mode."
+  },
+  "usb": {
+    "ref": "doc:board-comparison.md",
+    "management": "USB, SDIO and other peripherals are platform I/O exposed through their own controllers or board connections. An SCH interface capability does not prove a board populated the corresponding connector.",
+    "example": "Two devices attached to one hub may share upstream bandwidth; 480 Mb/s signaling is not a guaranteed application file-transfer rate.",
+    "verification": "Confirm controller and enumeration for the particular board, then test devices and resume separately. Keep undocumented board routing labeled as unknown."
+  },
+  "audio": {
+    "ref": "doc:msvdx.md",
+    "management": "Audio and video presentation follow different producers and clocks. The decoder may retire a frame before its display timestamp; drift and latency must be measured at the consumer.",
+    "example": "A 30 FPS nominal frame duration is 33.33 ms; a 64 ms audio/video drift spans nearly two frame intervals. That does not assign cause to decoder or display alone.",
+    "verification": "Compare PTS with observed display and audio timing over a sustained workload; log dropped/repeated frames rather than interpreting decoder count as perfect sync."
+  },
+  "ec": {
+    "ref": "doc:platform-poulsbo.md",
+    "management": "LPC, SMBus, EC and RTC are platform-management domains. Intel documents a dedicated CMC chipset-microcode domain; the project reports an Intel 8051 core identification, not independently confirmed by the cited public datasheet. This domain is managed as a chipset-management controller, it is not a general graphics/compute processor and Vitrail must never expose it for arbitrary programming. Board EC routing remains separate and must not be inferred.",
+    "example": "A battery-present ACPI property conveys logical state, not a cell pinout or safe register-write operation. MCU identification does not prove host programming access.",
+    "verification": "Use public platform documentation and read-only observed ACPI/PCI data, preserve normal power-management ownership and do not issue undocumented controller commands."
+  },
+  "power": {
+    "ref": "doc:kernel-execution.md",
+    "management": "Power-state changes require engine ownership, stopping new jobs, resolving issued work, disabling/synchronizing owned interrupts and safe release. Display, SGX and MSVDX may have distinct state; no generic reset sequence is established.",
+    "example": "If a video writer remains pending when graphics is idle, zero active graphics jobs cannot authorize powering down a shared domain used by the writer.",
+    "verification": "Test defined lifecycle under one owner, with active display and decode/reference lifetimes retained. Keep undocumented CMC operations entirely out of the programmable path."
+  },
+  "s3": {
+    "ref": "doc:bringup-manual.md",
+    "management": "Suspend-to-RAM preserves system memory logically while device-local state may be lost. Stop submissions, drain known work, restore device and mapping state on resume, then requalify rendering/consumer path.",
+    "example": "If context generation was 17 before suspend, a resumed driver must reject stale receipt 17 once it establishes a new generation 18. Exact mechanism is design-specific.",
+    "verification": "Check ACPI state presence separately from waking, stable screen, post-resume native pixels and retained resource behavior. Do not claim success from listing S3."
+  },
+  "s4": {
+    "ref": "doc:bringup-manual.md",
+    "management": "Hibernation writes a memory image and later restores operating-system state across a boot boundary; device state, DMA translations and pending receipts are not automatically restored from that image.",
+    "example": "A nominal 1 GiB RAM target may need substantially sized persistent storage for the image depending on compression and active pages; a swapfile without correctly configured resume does not establish success.",
+    "verification": "Verify actual resume configuration and adequate storage, preserve recovery boot, then test display/render and synchronization after confirmed restore. No physical S4 qualification is established."
+  },
+  "install": {
+    "ref": "doc:build.md",
+    "management": "A paired runtime requires target userspace ABI and kernel module identity: architecture, ABI symbols, loader dependencies, headers and matching runtime libraries. New DKMS build is not automatically a separate safe boot entry.",
+    "example": "A Debian 12 i386 glibc 2.36 runtime cannot load a dependency requiring GLIBC_2.41; a module compiled for another kernel's version string may also be refused.",
+    "verification": "Verify actual required symbol versions, vermagic and CRCs, then install/rollback on the correct tester hardware. Host/QEMU loader pass does not equal physical VAIO validation."
+  },
+  "diagnostic": {
+    "ref": "doc:errors.md",
+    "management": "Work backwards from the first missing guarantee: visible output, consumer import, publication, real retirement, issue, native admission, resource validation, API state. A matching failure signature localizes a boundary without proving root cause.",
+    "example": "Correct offscreen pixel hash with a blank window narrows the fault to sharing/presentation rather than automatically blaming USSE.",
+    "verification": "Retain exact revision, first error, command/receipt and target sentinel; change one variable and reproduce the same observation. Do not remove safety validation to hide errors."
+  },
+  "errata": {
+    "ref": "doc:performance-and-errata.md",
+    "management": "A hardware erratum is associated with an exact silicon revision and documented consequence/workaround; an observed driver bug is not automatically a hardware erratum. Keep numerical fields tied to licensed evidence.",
+    "example": "R131's physical result altered 1,049 exterior pixels. That is observed renderer-path failure evidence, not by itself proof of defective ISP silicon.",
+    "verification": "Record target/revision, expected versus actual bytes, source for any named erratum, workaround and matching regression. Unknown silicon causes remain hypotheses."
+  },
+  "conformance": {
+    "ref": "doc:conformance.md",
+    "management": "Official conformance aggregates actual named test cases, not general host check counts. A scoped pass can justify a narrow route but advertised capabilities require all relevant API obligations and exact build identity.",
+    "example": "If a selection has 24 PASS, 7 FAIL and 1 NOT_SUPPORTED, its 32 named outcomes cannot be extrapolated to the unrun thousands of official tests.",
+    "verification": "Preserve individual PASS/FAIL/NOT_SUPPORTED/not-run logs, conformance version and physical context. Report broad CTS separately from host arithmetic and application tests."
+  },
+  "matrix-stack": {
+    "ref": "doc:ops-legacy.md",
+    "management": "Legacy OpenGL matrix modes and push/pop state produce fixed-function transforms that a modern state tracker can lower to a programmable vertex stage. Multiplication order and distinct stacks must survive state capture.",
+    "example": "For column-vector transform convention, translate x by 2 after scale x by 3 maps x=1 to 5; reversing operations yields 9.",
+    "verification": "Use nested push/pop of different matrix modes and compare transformed geometry, then test stack overflow/underflow as API errors."
+  },
+  "immediate": {
+    "ref": "doc:ops-legacy.md",
+    "management": "The current legacy vertex attributes are latched for each glVertex call inside a legal primitive submission. A frontend must batch the resulting ordered vertices through a checked native route without losing attribute changes.",
+    "example": "Three calls with red, green and blue current color before each vertex should assemble one triangle with three distinct per-vertex colors.",
+    "verification": "Test legal begin/end, attribute mutation between vertices, incomplete primitive and errors for illegal state change; compare interpolation rather than mere menu startup."
+  },
+  "lighting": {
+    "ref": "repo:vitrail-3D/vitrail_shader_ir.h#remesa_shader_ir_white_lambert",
+    "management": "The published classifier recognizes selected white-Lambert-style shader semantics, not all legacy lighting. Generated shader state needs transformed normals, material/light terms and correct attenuation/normalization where required.",
+    "example": "For unit normal n=(0,0,1) and light direction l=(0,0,1), diffuse max(dot(n,l),0)=1; l=(1,0,0) gives 0.",
+    "verification": "Test orientation and nonuniform scaling of modelview normals with different materials/lights; qualify generated shader route and exact native output independently."
+  },
+  "fog": {
+    "ref": "doc:ops-legacy.md",
+    "management": "Fixed-function fog and texture combiners translate legacy state into fragment-semantic operations. Fog factor and texture environment order are distinct; a single color shader cannot establish complete compatibility.",
+    "example": "For linear fog start=0,end=10,distance=2, ideal factor is 0.8; mixing red object with blue fog gives (0.8,0,0.2) before target conversion.",
+    "verification": "Vary distance, modes and texture-combiner inputs with nonconstant colors; compare generated IR behavior and actual pixels, preserve alpha according to API."
+  },
+  "pixel-transfer": {
+    "ref": "doc:memory-formats.md",
+    "management": "Legacy pixel transfer manipulates CPU-visible image data, pack/unpack layout, raster position and transforms; a native linear blit is only one possible backend. Format conversions and masks require independent semantics.",
+    "example": "Five RGB8 pixels occupy 15 logical bytes; default alignment 4 may produce stride 16. Copying 16 as logical content would overwrite the next row's interpretation.",
+    "verification": "Exercise odd widths, pixel-store settings and nonzero raster positions; check read/copy/draw paths separately with untouched padding sentinels."
+  },
+  "display-list": {
+    "ref": "doc:ops-legacy.md",
+    "management": "Display lists store compilable command sequences with API-defined recording/execution behavior. They are not SGX native command buffers and require correct replay of relevant state and object references.",
+    "example": "A list that records two draws, executed twice, produces four semantic draw calls; actual batching may differ, but displayed result and state must match.",
+    "verification": "Test COMPILE versus COMPILE_AND_EXECUTE, nested lists and state updates before replay, then compare actual native execution under supported operations."
+  },
+  "evaluator": {
+    "ref": "doc:ops-legacy.md",
+    "management": "Evaluators generate geometry/attributes from parametric control data and basis functions. They require frontend computation and correct primitive assembly; a generic native triangle path does not qualify every evaluator mode.",
+    "example": "A linear one-dimensional Bézier curve with P0=0,P1=8 evaluates at t=0.25 to (1-t)P0+tP1=2.",
+    "verification": "Test endpoints, interior parameter values and grid orientation against independent analytic geometry, then compare native rasterization of the defined result."
+  },
+  "selection": {
+    "ref": "doc:ops-legacy.md",
+    "management": "Legacy selection/feedback records names or transformed primitive data into API-visible buffers rather than assuming normal color rendering. Buffer capacity, name stack and return status require exact API semantics.",
+    "example": "A selection buffer of four 32-bit words holds 16 bytes; an output record whose required words exceed remaining capacity must not overrun it.",
+    "verification": "Exercise isolated and multiple hits, zero hits, changing name stacks and undersized output buffers. No completed selection/feedback backend is claimed."
+  },
+  "state-query": {
+    "ref": "doc:conformance.md",
+    "management": "State queries report API-visible implementation values. Distinguish core-required minimum, current selected route, actual exposed context and theoretical hardware capability. Numeric values alone are not feature correctness.",
+    "example": "For the historical WebGL scope the observed vertex attributes=9, FS uniforms=16 and vertex texture units=0; these recorded values do not establish a newer runtime or full API conformance.",
+    "verification": "Query exact context/version/profile, compare limits to actual admitted operations and run representative boundary workloads; never inflate exposed caps ahead of evidence."
+  },
+  "objects": {
+    "ref": "repo:vitrail-3D/beta-core/include/remesa/resource.h#remesa_resource_unmap",
+    "management": "API object names, bindings and actual reference lifetime differ. Deleting an application name does not allow freeing backing still retained by a submitted operation. File-scoped context and resource model validate live ownership.",
+    "example": "Deleting texture name 5 while a draw retains its backing must not free that backing; a newly assigned name 5 may refer to a different generation.",
+    "verification": "Test create/bind/delete/reuse with delayed writer and consumer retirement; published host resource lifecycle refusal is separate from complete core GL object semantics."
+  }
+}

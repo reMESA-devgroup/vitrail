@@ -6,164 +6,204 @@ An API shader request becomes executable only after linking succeeds, live stage
 
 Uniform storage is not simply a copy of the declared source count. A vector uniform can have multiple scalar components, some components may be optimized away, and hardware storage may reserve a prefix or require special placement for state. Record the API-visible location, component width, live representation, destination semantic role and checked byte extent. Sampler bindings have their own type/layout/lifetime. Driver software maxima must not be publicized as a complete physical USSE bank map. Refer to [USSE compiler](usse.md), [PDS transport](pds.md) and [native encoder engineering](native-encoders.md) for these linked boundaries.
 
-[Source reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/tile-based-deferred-rendering-index.html) · [Implementation and evidence](usse.md) · [Interactive hardware atlas](assets/hardware/index.html)
+[Primary domain reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/tile-based-deferred-rendering-index.html) · [Domain implementation background](usse.md) · [Evidence and source methodology](operation-methodology.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
-These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
-
+<a id="op-nir-lowering"></a>
 ## GLSL → NIR → native compiler
 **Operation ID:** `nir-lowering` · **Units:** API → NIR → USSE
 
-Preserve precision, types, control flow and shader semantics; reject unsupported operations with exact diagnostic. Vitrail uses bounded lowering, allocation and native link paths.
+Lower API-linked shader semantics into the project IR without assigning native opcode numbers to IR enums. Preserve types, input semantics, control flow and output role; unhandled operations must fail explicitly.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_shader_ir.c · remesa_shader_ir_lower](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.c).
 
-**Evidence / limits:** Multiple physical fixture classes.
+**Worked example:** The scalar expression out=a×b+c has multiply/add dependencies; replacing it by a fused operation can change rounding and must obey the permitted precision contract.
 
-**Failure modes and oracle:** Unsupported NIR op, wrong precision, link failure. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run test_shader_ir.c for matching semantic patterns and rejected operations, then compare real output for the exact native linked shader.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glAttachShader`, `glBindAttribLocation`, `glCompileShader`, `glCreateProgram`, `glCreateShader`, `glDetachShader`, `glGetActiveAttrib`, `glGetActiveUniform`, `glGetAttachedShaders`, `glGetAttribLocation`, `glGetProgramInfoLog`, `glGetProgramiv`, `glGetShaderInfoLog`, `glGetShaderPrecisionFormat`, `glGetShaderSource`, `glGetShaderiv`, `glLinkProgram`, `glReleaseShaderCompiler`, `glShaderBinary`, `glShaderSource`, `glUseProgram`, `glValidateProgram`. See [complete API index](api-reference.md).
+**Evidence scope:** Multiple physical fixture classes.
 
+**Related API entries:** `glAttachShader`, `glBindAttribLocation`, `glCompileShader`, `glCreateProgram`, `glCreateShader`, `glDetachShader`, `glGetActiveAttrib`, `glGetActiveUniform`, `glGetAttachedShaders`, `glGetAttribLocation`, `glGetProgramInfoLog`, `glGetProgramiv`, `glGetShaderInfoLog`, `glGetShaderPrecisionFormat`, `glGetShaderSource`, `glGetShaderiv`, `glLinkProgram`, `glReleaseShaderCompiler`, `glShaderBinary`, `glShaderSource`, `glUseProgram`, `glValidateProgram`. See the [core API index](api-reference.md).
+
+<a id="op-vs"></a>
 ## USSE vertex shader
 **Operation ID:** `vs` · **Units:** PDS → USSE → VDM
 
-Execute transform and attribute exports (XY Z W plus varying outputs); PDS establishes input data. Maintain nonzero W and exact linked channels.
+The vertex-layout query identifies admitted semantic inputs and component mapping. The native VS must produce correct clip position and linked exports; a projected host triangle alone does not cover vertex instruction generation.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_shader_ir_vertex_layout](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** FIRE #3, R142 physical subset.
+**Worked example:** A transform with x'=2x+0.25 maps input x=0.25 to 0.75 before homogeneous division; a constant-position shader would fail that geometry-dependent test.
 
-**Failure modes and oracle:** Wrong O register linkage, bad W, vanished primitive. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use varying positions, transform constants and color export, comparing moved silhouette and interior interpolation. Preserve the FIRE #3 reference.
 
+**Evidence scope:** FIRE #3, R142 physical subset.
+
+<a id="op-fs"></a>
 ## USSE fragment shader
 **Operation ID:** `fs` · **Units:** ISP → USSE → TEX → PBE
 
-Consume interpolants and sampler/constants; execute admitted arithmetic, then export color with defined precision and discard semantics.
+The fragment-color semantic query is a bounded software representation. A native fragment program consumes linked interpolants, literals and sampler results, and writes the correct target channel layout.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_shader_ir_fragment_color](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** R135/R136 physical subsets.
+**Worked example:** If input color (0.2,0.6,1.0) is multiplied by 0.5, ideal output RGB=(0.1,0.3,0.5); an alpha constant is separate.
 
-**Failure modes and oracle:** Wrong RGBA, alpha, register overflow, unsupported instruction. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use nonuniform fragment inputs and compare each output channel, preserving unchanged exterior and depth. Selected R135/R136 physical fixtures do not establish arbitrary shaders.
 
+**Evidence scope:** R135/R136 physical subsets.
+
+<a id="op-register-banks"></a>
 ## PA / SA / TEMP / export roles
 **Operation ID:** `register-banks` · **Units:** USSE → PDS
 
-Model primary attributes, secondary constants, temporary and output roles; actual bank counts/encoded fields require revision-specific proof. Software limits do not equal silicon limits.
+Distinguish operand roles PA/SA/TEMP from code-base bank selectors and logical stage output. Public code-base field representation does not supply operand addressing, physical bank widths or instruction register rules.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail_ddk/reference/helpers/vitrail_program_registers.h · remesa_use_base_fields](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_ddk/reference/helpers/vitrail_program_registers.h).
 
-**Evidence / limits:** Partial contracts; no complete ISA.
+**Worked example:** The code-base numerical register selector can describe bank 3, while a shader's temporary value t3 is a completely different namespace. Do not serialize one into the other.
 
-**Failure modes and oracle:** Register overlap, pressure, invalid bank. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test launch-field arithmetic with the public helpers and independently qualify operand bank semantics using distinct input/constant/temp values. No full operand map is published.
 
+**Evidence scope:** Partial contracts; no complete ISA.
+
+<a id="op-arithmetic"></a>
 ## Adds, multiplies and fused operations
 **Operation ID:** `arithmetic` · **Units:** USSE → NIR
 
-Lower typed arithmetic with the language precision and rounding contract; verify operands, modifiers, liveness and numerical boundaries.
+The typed IR enumerates semantic operations, not hardware opcodes. Compiler scheduling must preserve producer/consumer dependencies and numerical rules for separate versus fused operations.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_ir_op](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** Selected native operations physical; complete encoding unknown.
+**Worked example:** Example multiply 0.25×0.5=0.125, then add 0.125 = 0.25; choose nontrivial values near rounding boundaries to distinguish fused and separate cases.
 
-**Failure modes and oracle:** Overflow, signedness, incorrect modifiers. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use independent arithmetic reference vectors, test sign and precision boundaries, then match native output. A successful IR validation is not ISA admission.
 
+**Evidence scope:** Selected native operations physical; complete encoding unknown.
+
+<a id="op-special-math"></a>
 ## Reciprocal, square root and special functions
 **Operation ID:** `special-math` · **Units:** USSE → NIR
 
-Special math needs numeric domain, zero, sign and precision tests; R136 qualified a bounded square-root pattern, not all functions.
+Special arithmetic often uses approximations with constrained numerical domains and dependency behavior. Record the exact supported form and exceptional-value semantics without inferring a particular hardware opcode from the operation name.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Architecture reference:** [usse.md](usse.md).
 
-**Evidence / limits:** Physical square-root fixture.
+**Worked example:** For x=4, sqrt(x)=2 and inverse sqrt=0.5; x=0 or negative inputs require the API's permitted results and cannot inherit the same finite-domain oracle.
 
-**Failure modes and oracle:** Incorrect reciprocal, NaN handling, TEMP inflation. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Historical R136 square-root scope is a starting point. Test powers of four and intermediate finite values before special/exceptional cases; record observed error tolerance.
 
+**Evidence scope:** Physical square-root fixture.
+
+<a id="op-conversion"></a>
 ## Packing, unpacking and conversion
 **Operation ID:** `conversion` · **Units:** USSE → PBE → TEX
 
-Convert normalized/integer/float or packed color with defined channel order and rounding. Use exact pixel and sentinel comparisons.
+Packing and unpacking transfer numerical values between types and physical format layout. Saturation, truncation and rounding are distinct policies; BGRA byte ordering is not a shader swizzle opcode.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Architecture reference:** [memory-formats.md](memory-formats.md).
 
-**Evidence / limits:** Selected packed format fixtures.
+**Worked example:** Ideal UNORM8 nearest conversion of 0.25 is 64; logical RGBA (64,128,192,255) occupies byte sequence C0 80 40 FF in BGRA8.
 
-**Failure modes and oracle:** Alpha/channel swap, saturation, off-by-one. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use endpoints, half-way values and differently colored channels across upload, shader output and readback. Do not generalize packed-format tests to arbitrary conversion instructions.
 
+**Evidence scope:** Selected packed format fixtures.
+
+<a id="op-predicates"></a>
 ## Predicates and control flow
 **Operation ID:** `predicates` · **Units:** USSE → NIR
 
-Conditional execution and branches must preserve side effects and derivative constraints; field encoding and register predicates remain incomplete.
+A predicate must suppress the selected operation's result and applicable side effects when disabled. Conditional control flow has distinct program-order/merge rules; the target machine selectors and encoding are not independently established.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Architecture reference:** [native-encoders.md](native-encoders.md).
 
-**Evidence / limits:** ISA gap; do not invent opcodes.
+**Worked example:** A semantic select p?7:3 returns 7 for true and 3 for false. For a conditional write, previously initialized value 3 must survive when p is false.
 
-**Failure modes and oracle:** Wrong path, loop hangs, undefined derivatives. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test both branches, nested conditions and data-dependent values; compare termination and output on the actual target only after encoding is established.
 
+**Evidence scope:** ISA gap; do not invent opcodes.
+
+<a id="op-uniforms"></a>
 ## Uniforms and literal storage
 **Operation ID:** `uniforms` · **Units:** API → NIR → USSE → PDS
 
-Link uniforms to storage, update generations and pack values within admitted bounds. Specialization must preserve value and component bits.
+Uniform API locations, scalar components, live values and secondary storage have different representations. The linker must account for reserved/prefix fields and disallow an out-of-range update while preserving valid neighbors.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_nir_uniform.h](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_nir_uniform.h).
 
-**Evidence / limits:** R130 scalar uniform and bounded R135/R136 paths.
+**Worked example:** Three vec4 uniforms represent 12 scalar values or 48 bytes if stored as raw 32-bit scalars; hardware SA packing may add other state and is not inferred from this count.
 
-**Failure modes and oracle:** Invalid location, mismatched VS/FS limits, stale literal. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Change one component per draw with distinct neighboring uniforms and compare native output, then check unsupported indexing and resource pressure. R130 scalar scope is bounded.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glGetUniformLocation`, `glGetUniformfv`, `glGetUniformiv`, `glUniform1f`, `glUniform1fv`, `glUniform1i`, `glUniform1iv`, `glUniform2f`, `glUniform2fv`, `glUniform2i`, `glUniform2iv`, `glUniform3f`, `glUniform3fv`, `glUniform3i`, `glUniform3iv`, `glUniform4f`, `glUniform4fv`, `glUniform4i`, `glUniform4iv`, `glUniformMatrix2fv`, `glUniformMatrix2x3fv`, `glUniformMatrix2x4fv`, `glUniformMatrix3fv`, `glUniformMatrix3x2fv`, `glUniformMatrix3x4fv`, `glUniformMatrix4fv`, `glUniformMatrix4x2fv`, `glUniformMatrix4x3fv`. See [complete API index](api-reference.md).
+**Evidence scope:** R130 scalar uniform and bounded R135/R136 paths.
 
+**Related API entries:** `glGetUniformLocation`, `glGetUniformfv`, `glGetUniformiv`, `glUniform1f`, `glUniform1fv`, `glUniform1i`, `glUniform1iv`, `glUniform2f`, `glUniform2fv`, `glUniform2i`, `glUniform2iv`, `glUniform3f`, `glUniform3fv`, `glUniform3i`, `glUniform3iv`, `glUniform4f`, `glUniform4fv`, `glUniform4i`, `glUniform4iv`, `glUniformMatrix2fv`, `glUniformMatrix2x3fv`, `glUniformMatrix2x4fv`, `glUniformMatrix3fv`, `glUniformMatrix3x2fv`, `glUniformMatrix3x4fv`, `glUniformMatrix4fv`, `glUniformMatrix4x2fv`, `glUniformMatrix4x3fv`. See the [core API index](api-reference.md).
+
+<a id="op-varying-link"></a>
 ## USSE linkage and interpolation data
 **Operation ID:** `varying-link` · **Units:** PDS → USSE → TA → ISP
 
-Match producer semantic/type/component to fragment consumer; transport coefficients and modifier roles with independently checked extent.
+Stage linkage identifies semantic location, component, precision and interpolation role. A fragment stage must consume the matching vertex export; a constant color cannot reveal a swapped varying lane.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_shader_ir_vertex_input](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** R136 two groups; wider cases separate.
+**Worked example:** Two varyings at logical locations 0,1 containing (0.2,0.8) and (0.9,0.1) must not be exchanged; a shader calculating their difference exposes incorrect mapping.
 
-**Failure modes and oracle:** Wrong PA assignment, missing varying, mismatched precision. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use unique components per vertex, two independently changing varying groups, check perspective interpolation and incorrect linkage refusal. R136 is limited to its physical pairing.
 
+**Evidence scope:** R136 two groups; wider cases separate.
+
+<a id="op-pds-task"></a>
 ## PDS task and data records
 **Operation ID:** `pds-task` · **Units:** PDS → USSE → VDM
 
-Stage vertex/index inputs or shader constants and arrange dispatch data; validate lengths, roles, entry points and alignment. Exact instruction grammar unresolved.
+Separate retained PDS DATA and CODE from the linked USE entry plan. Task interpretation includes input transfer, destination semantics, ordering and actual dispatch; register base arithmetic supplies no task instruction grammar.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Architecture reference:** [native-encoders.md](native-encoders.md).
 
-**Evidence / limits:** Bounded PDS transport physically paired.
+**Worked example:** A three-vertex interleaved position/color array at 32-byte stride has 96 initialized bytes. Position-only fetches at offsets 0,32,64 with size 16 end at 80, not 48.
 
-**Failure modes and oracle:** Wrong program/data offset, dispatch timeout. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare actual transferred vertex outputs and exact native job evidence for a verified task; detect stride mismatch using distinct colors in intervening bytes.
 
+**Evidence scope:** Bounded PDS transport physically paired.
+
+<a id="op-usse-encoding"></a>
 ## USSE instruction binary reference
 **Operation ID:** `usse-encoding` · **Units:** USSE
 
-Record mnemonic, operand bank/index, mask, modifier, phase, encoding word and revision; require licensed public source and numeric/hardware proof before publishing bits.
+The public helper packs the numerical USE base register using a documented historical CPU packing operation. This is a checked launch register codec, not a machine ISA encoder; complete opcode/modifier forms remain unresolved.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail_ddk/reference/helpers/vitrail_program_registers.h · remesa_use_base_pack_address](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_ddk/reference/helpers/vitrail_program_registers.h).
 
-**Evidence / limits:** Partial, complete ISA unavailable.
+**Worked example:** Synthetic 128-byte aligned base 0x10000 becomes raw address field 0x200, vertex data-master value zero. The full shader body and task control are absent.
 
-**Failure modes and oracle:** Never treat source constants as authoritative unknown field definitions. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run native-field-lab.sh and reference/helpers/check.sh; both host arithmetic only. Require an independently sourced instruction form, exact golden words and physical output for future qualification.
 
+**Evidence scope:** Partial, complete ISA unavailable.
+
+<a id="op-pds-encoding"></a>
 ## PDS instruction and task descriptor reference
 **Operation ID:** `pds-encoding` · **Units:** PDS
 
-Separate code/data-store and task entry/termination; establish widths, addressing and encodings from permitted evidence. No speculative instruction stream.
+The public execution-base codec admits an address aligned to the documented 1 MiB base field. The actual PDS program alignment, DATA/CODE structure and task opcodes cannot be derived from that base-field success.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail_ddk/reference/helpers/vitrail_program_registers.h · remesa_pds_base_pack](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail_ddk/reference/helpers/vitrail_program_registers.h).
 
-**Evidence / limits:** Partial, complete ISA unavailable.
+**Worked example:** 0x00100000 is an aligned synthetic base; 0x00100001 is not. Neither value establishes a fetched or executable PDS image.
 
-**Failure modes and oracle:** Wrong data store, invalid task, unbounded execution. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run launch helper positive/negative cases and preserve unchanged output on refusal. A separate physical PDS task corpus needs verified bytes, source semantics and completion.
 
+**Evidence scope:** Partial, complete ISA unavailable.
+
+<a id="op-shader-cache"></a>
 ## Shader & PDS cache
 **Operation ID:** `shader-cache` · **Units:** NIR → USSE → PDS → MMU
 
-Key compiled programs by source IR, variant, bindings/format and ABI; retain in-flight programs and invalidate incompatible entries.
+The immutable storage API owns candidate bytes and linkage metadata; a cache key must cover every relevant shader/link/layout/profile identity rather than only source pointer. Candidate storage is not executable admission.
 
-**Implementation anchor:** NIR lowering / native compiler: vitrail_nir.c, vitrail_usse_native_nir.c, vitrail_usse_native.c, vitrail_usse_native_link.c; PDS: vitrail_pds.c and vitrail_pds_structure.c.
+**Published source:** [vitrail-3D/beta-core/vitrail_shader_storage.h · remesa_shader_storage_create](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_shader_storage.h).
 
-**Evidence / limits:** Cache ideas and scoped code; broad measurement pending.
+**Worked example:** If programs P and Q share VS but use distinct FS sampler layouts, their compiled fragment/task cache identities must differ. Mutating the original input after storage creation must not change retained bytes.
 
-**Failure modes and oracle:** Use-after-free, incorrect variant, stale relocations. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run test_shader_storage.c for immutable copies, references, range and validation. Then compare cold/warm timings with identical paired hardware workloads and no stale program reuse.
+
+**Evidence scope:** Cache ideas and scoped code; broad measurement pending.

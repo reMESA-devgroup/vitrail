@@ -61,3 +61,8 @@ html:has(body[data-md-color-scheme="default"]) { background:#fff; color-scheme:l
 .md-typeset .ddk-card {text-decoration:none;}
 .md-typeset .ddk-card strong {text-decoration:none;}
 .md-typeset .ddk-actions a {text-decoration:none;}
+
+.md-typeset .ddk-embed{margin:1rem 0 1.6rem;max-width:none;width:100%}
+.md-typeset .ddk-embed iframe{display:block;width:100%;height:min(78vh,900px);min-height:510px;border:1px solid #385263;border-radius:12px;background:#0b1521}
+.md-typeset .ddk-embed figcaption{font-size:.72rem;max-width:none;margin:.5rem 0;color:var(--md-default-fg-color--light);text-align:left}
+@media(max-width:650px){.md-typeset .ddk-embed iframe{height:74vh;min-height:470px}}

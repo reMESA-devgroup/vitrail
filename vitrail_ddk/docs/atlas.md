@@ -1,5 +1,10 @@
 # Hardware operations atlas
 
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Hardware operation atlas" src="assets/hardware/index.html"></iframe>
+<figcaption>Hardware operation atlas · <a href="assets/hardware/index.html">Open standalone view</a></figcaption>
+</figure>
+
 [**Open the interactive Poulsbo / SGX535 hardware encyclopedia**](assets/hardware/index.html)
 
 The main atlas maps 122 operation-level contracts across 22 functional units and nine domains. It includes all 551 desktop OpenGL 2.1 and 142 GLES2 core entry-point names (571 distinct identifiers), their Khronos signatures, conceptual operation-family cross references, source anchors, known problems and explicitly bounded qualification. This is not a statement that every API or hardware opcode is implemented. Explore unit ↔ operation ↔ API relations; switch to the interactive motherboard, compact metadata binary inspector, or scene, MSVDX, display and suspend state machines.

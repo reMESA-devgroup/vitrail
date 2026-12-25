@@ -46,6 +46,7 @@ nav = [
   ] },
   { "05 Technical reference" = [
     { "Hardware operations atlas" = "atlas.md" },
+    { "Operation evidence methodology" = "operation-methodology.md" },
     { "Core API function index" = "api-reference.md" },
     { "Command catalog" = "command-catalog.md" },
     { "Registers and errata" = "registers.md" },

@@ -8,356 +8,438 @@ A single draw joins the topology, transformed geometry, shader semantics, fixed-
 
 Evidence is strongly state-dependent. A passing triangle that uses a constant color, no depth, no scissor and a tightly packed private target does not establish blending into an alpha-bearing shared target. Extend coverage along one dimension at a time, retain the expected exterior image, and classify the result at the exact execution boundary. See the [polygon walkthrough](polygon-walkthrough.md) for numerical coordinate and interpolation examples and the [ISP/PBE chapter](isp-pbe.md) for depth, stencil, blend and storage contracts.
 
-[Source reference](https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf) · [Implementation and evidence](polygon-walkthrough.md) · [Interactive hardware atlas](assets/hardware/index.html)
+[Primary domain reference](https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf) · [Domain implementation background](polygon-walkthrough.md) · [Evidence and source methodology](operation-methodology.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
-These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
-
+<a id="op-triangle-list"></a>
 ## Independent triangles
 **Operation ID:** `triangle-list` · **Units:** API → VDM → PDS → USSE → TA → ISP → PBE
 
-Assemble non-overlapping triplets; validate vertex and index byte extents, stride and primitive count. Preserve winding and provoking-vertex semantics through clipping and culling.
+A list groups consecutive vertices or indices in triples. The host packet snapshots projected XYZW and indices; native setup separately lowers attributes and obtains the complete vertex window. A malformed trailing primitive or illegal buffer index cannot advance native issue.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/draw_packet.c · remesa_draw_packet_build](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/draw_packet.c).
 
-**Evidence / limits:** FIRE #3 and R142 physical fixture, subset only.
+**Worked example:** Indices 0,1,2,2,3,0 encode two triangles; a U16 index image is 12 bytes. On a 32-byte vertex layout four records occupy 128 bytes.
 
-**Failure modes and oracle:** Wrong coverage, reversed winding, out-of-range index; compare whole COLOR and depth target. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use two differently colored adjacent triangles in a 64×64 target and vary one winding. Examine the shared diagonal, exterior sentinel and a rejected out-of-range index.
 
+**Evidence scope:** FIRE #3 and R142 physical fixture, subset only.
+
+<a id="op-triangle-strip"></a>
 ## Triangle strips
 **Operation ID:** `triangle-strip` · **Units:** API → VDM → TA → ISP
 
-Adjacent triplets reuse vertices and alternate winding; restart and degenerate behavior must remain consistent with API semantics. Validate indexed span before admission.
+After the first triangle, each added index contributes one primitive; alternate the first two vertices to retain consistent winding. Degenerate triples remain in the assembly sequence but have no area. There is no published independent native strip producer in the current selection.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [polygon-walkthrough.md](polygon-walkthrough.md).
 
-**Evidence / limits:** API contract; full topology not qualified.
+**Worked example:** Five vertices produce triples (0,1,2), (2,1,3), (2,3,4); explicit expansion would require nine index entries.
 
-**Failure modes and oracle:** Inverted alternating triangles, excess vertices, clipping errors. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare a strip and an equivalent triangle list with back-face culling. Flip front-face state and use a zero-area connector; neither winding nor primitive position may shift.
 
+**Evidence scope:** API contract; full topology not qualified.
+
+<a id="op-triangle-fan"></a>
 ## Triangle fans
 **Operation ID:** `triangle-fan` · **Units:** API → VDM → TA → ISP
 
-Use a fixed first vertex and ordered remaining pairs; conversion must preserve order and flat-shading semantics.
+Keep the first vertex as the pivot; the next edge pair generates each triangle. The selected flat-shading/provoking rule must be applied before re-encoding in an independent list if native fan support is missing.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [polygon-walkthrough.md](polygon-walkthrough.md).
 
-**Evidence / limits:** API contract; native topology unqualified.
+**Worked example:** Five indices produce (0,1,2), (0,2,3), (0,3,4); the pivot participates three times, not as three separate source vertices.
 
-**Failure modes and oracle:** Degenerates, winding and shared center errors. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Color the outer vertices individually, compare coverage and attribute continuity across radial edges, and verify a repeated outer vertex generates no area.
 
+**Evidence scope:** API contract; native topology unqualified.
+
+<a id="op-points"></a>
 ## Points
 **Operation ID:** `points` · **Units:** API → VDM → USSE → ISP → PBE
 
-GLES vertex shader writes point size; coverage and point coordinate rules differ from triangles. CPU expansion into triangle transport does not establish native point execution.
+Point size and center determine sample coverage; GLES point-coordinate generation is not equivalent to an ordinary triangle varying unless the expansion preserves those semantics. The prior CPU geometry expansion is a bounded transport route, not proof of native point commands.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** Experimental physical expanded geometry only.
+**Worked example:** A 1-pixel point centered at (10.5,12.5) is expected to select one sample in a suitable unclipped single-sample case; changing size alters its coverage square.
 
-**Failure modes and oracle:** Size clamp, point clipping, wrong point coordinates. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Vary points between image center and clip boundary, test size 1 and larger values with a point-coordinate shader. Compare coverage count and orientation separately.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glPointParameterf`, `glPointParameterfv`, `glPointParameteri`, `glPointParameteriv`, `glPointSize`. See [complete API index](api-reference.md).
+**Evidence scope:** Experimental physical expanded geometry only.
 
+**Related API entries:** `glPointParameterf`, `glPointParameterfv`, `glPointParameteri`, `glPointParameteriv`, `glPointSize`. See the [core API index](api-reference.md).
+
+<a id="op-lines"></a>
 ## Lines, strips and loops
 **Operation ID:** `lines` · **Units:** API → VDM → TA → ISP → PBE
 
-Line segments have endpoint and coverage rules; clipping and width affect the result. Native topology vs expansion must be explicitly distinguished.
+Independent lines use disjoint endpoint pairs; strips reuse adjoining vertices and loops add the closing edge. Endpoint/diamond rules make exact sample coverage different from arbitrary thin triangles. Separate geometric expansion from a future qualified native line command.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [polygon-walkthrough.md](polygon-walkthrough.md).
 
-**Evidence / limits:** Experimental expanded geometry only.
+**Worked example:** Four vertices make two GL_LINES segments, three GL_LINE_STRIP segments or four GL_LINE_LOOP segments.
 
-**Failure modes and oracle:** Missing endpoints, double shared endpoints, subpixel coverage. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use different colors on endpoints and test horizontal, vertical, diagonal and closing edges; check clipped endpoints and double-hit joints.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glLineStipple`, `glLineWidth`. See [complete API index](api-reference.md).
+**Evidence scope:** Experimental expanded geometry only.
 
+**Related API entries:** `glLineStipple`, `glLineWidth`. See the [core API index](api-reference.md).
+
+<a id="op-indexed"></a>
 ## Indexed draws
 **Operation ID:** `indexed` · **Units:** API → VDM → PDS → MMU
 
-Index width, count, offset and referenced vertex range form a checked read window; bounds and arithmetic checked before DMA.
+The published index planner reads 1-, 2- or 4-byte elements by their input width, checks the supplied count against available bytes and applies signed bias in widened arithmetic. It keeps actual min/max of resolved IDs and its 768-element limit is software policy, not silicon capability.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_hre_index.h · remesa_hre_index_plan](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_hre_index.h).
 
-**Evidence / limits:** Bounded physical triangle path.
+**Worked example:** U16 [4,6,5] with bias -4 yields [0,2,1], min 0, max 2; six input bytes are required. Bias -5 would make the first resolved index negative and must fail.
 
-**Failure modes and oracle:** Out-of-range offset, integer overflow, stale BO. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test a six-byte buffer and a five-byte truncation, positive/negative bias, maximum raw index and undersized bounds before any shader execution.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glDrawElements`, `glDrawRangeElements`, `glMultiDrawElements`. See [complete API index](api-reference.md).
+**Evidence scope:** Bounded physical triangle path.
 
+**Related API entries:** `glDrawElements`, `glDrawRangeElements`, `glMultiDrawElements`. See the [core API index](api-reference.md).
+
+<a id="op-vertices"></a>
 ## Vertex attributes and buffers
 **Operation ID:** `vertices` · **Units:** API → PDS → USSE → MMU
 
-Bind format, stride, offset and count; stage legal attributes in PA roles, link component semantics. Keep object alive across submission.
+Compute each enabled attribute's first and last byte from offset, referenced index interval, stride and element size. The named helper specifically checks an eight-byte window for its bounded vertex consumer, with signed-coordinate limits; general vertex layouts require independent checking.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_hre_index.h · remesa_hre_vertex_span](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_hre_index.h).
 
-**Evidence / limits:** Bounded VS routes physically demonstrated.
+**Worked example:** For its eight-byte window, base 16, stride 32 and IDs 0…2 read offsets 16 through 87, length 72; BO size 87 is insufficient.
 
-**Failure modes and oracle:** Misaligned fetch, swizzle, unsupported layout, expired mapping. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Place different data in padding; move the second attribute's offset and check actual mapped bytes independently. A direct-mapped vertex-cache collision must be a miss rather than reuse.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glDisableClientState`, `glDisableVertexAttribArray`, `glEnableClientState`, `glEnableVertexAttribArray`, `glInterleavedArrays`, `glVertexAttrib1d`, `glVertexAttrib1dv`, `glVertexAttrib1f`, `glVertexAttrib1fv`, `glVertexAttrib1s`, `glVertexAttrib1sv`, `glVertexAttrib2d`, `glVertexAttrib2dv`, `glVertexAttrib2f`, `glVertexAttrib2fv`, `glVertexAttrib2s`, `glVertexAttrib2sv`, `glVertexAttrib3d`, `glVertexAttrib3dv`, `glVertexAttrib3f`, `glVertexAttrib3fv`, `glVertexAttrib3s`, `glVertexAttrib3sv`, `glVertexAttrib4Nbv`, `glVertexAttrib4Niv`, `glVertexAttrib4Nsv`, `glVertexAttrib4Nub`, `glVertexAttrib4Nubv`, `glVertexAttrib4Nuiv`, `glVertexAttrib4Nusv`, `glVertexAttrib4bv`, `glVertexAttrib4d`, `glVertexAttrib4dv`, `glVertexAttrib4f`, `glVertexAttrib4fv`, `glVertexAttrib4iv`, `glVertexAttrib4s`, `glVertexAttrib4sv`, `glVertexAttrib4ubv`, `glVertexAttrib4uiv`, `glVertexAttrib4usv`, `glVertexAttribPointer`, `glVertexPointer`. See [complete API index](api-reference.md).
+**Evidence scope:** Bounded VS routes physically demonstrated.
 
+**Related API entries:** `glDisableClientState`, `glDisableVertexAttribArray`, `glEnableClientState`, `glEnableVertexAttribArray`, `glInterleavedArrays`, `glVertexAttrib1d`, `glVertexAttrib1dv`, `glVertexAttrib1f`, `glVertexAttrib1fv`, `glVertexAttrib1s`, `glVertexAttrib1sv`, `glVertexAttrib2d`, `glVertexAttrib2dv`, `glVertexAttrib2f`, `glVertexAttrib2fv`, `glVertexAttrib2s`, `glVertexAttrib2sv`, `glVertexAttrib3d`, `glVertexAttrib3dv`, `glVertexAttrib3f`, `glVertexAttrib3fv`, `glVertexAttrib3s`, `glVertexAttrib3sv`, `glVertexAttrib4Nbv`, `glVertexAttrib4Niv`, `glVertexAttrib4Nsv`, `glVertexAttrib4Nub`, `glVertexAttrib4Nubv`, `glVertexAttrib4Nuiv`, `glVertexAttrib4Nusv`, `glVertexAttrib4bv`, `glVertexAttrib4d`, `glVertexAttrib4dv`, `glVertexAttrib4f`, `glVertexAttrib4fv`, `glVertexAttrib4iv`, `glVertexAttrib4s`, `glVertexAttrib4sv`, `glVertexAttrib4ubv`, `glVertexAttrib4uiv`, `glVertexAttrib4usv`, `glVertexAttribPointer`, `glVertexPointer`. See the [core API index](api-reference.md).
+
+<a id="op-primitive-assembly"></a>
 ## Primitive assembly
 **Operation ID:** `primitive-assembly` · **Units:** VDM → TA → ISP
 
-Associate vertex outputs with topology, primitive ordering and screen-space coverage. Preserve draw ordering, adjacency and degenerates.
+The semantic packet models already projected positions and bounded index storage. It validates a declared primitive envelope; it is not a native topology opcode. Assembly must account for topology, restart, bias, active attributes and incomplete primitives independently.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/include/remesa/draw_packet.h · remesa_draw_packet](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/include/remesa/draw_packet.h).
 
-**Evidence / limits:** General architecture; exact VDM fields partial.
+**Worked example:** Eight indices in an independent triangle-list API input cover two complete triples and a two-index remainder. A strict host packet may refuse the remainder; the frontend must preserve API no-trailing-primitive semantics.
 
-**Failure modes and oracle:** Wrong order, dropped or extra primitive. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Exercise counts 0, 1, 2, 3 and 8 and compare the exact complete primitives; distinguish frontend normalization from native packet admission.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glDrawArrays`, `glMultiDrawArrays`. See [complete API index](api-reference.md).
+**Evidence scope:** General architecture; exact VDM fields partial.
 
+**Related API entries:** `glDrawArrays`, `glMultiDrawArrays`. See the [core API index](api-reference.md).
+
+<a id="op-viewport"></a>
 ## Viewport and coordinate mapping
 **Operation ID:** `viewport` · **Units:** USSE → TA → ISP
 
-Convert clip-space XYZW through perspective divide and viewport mapping; never substitute a smaller viewport for scissor without equivalent coverage.
+Transform clip coordinates by division through w, then map normalized coordinates with viewport origin and half-width/height scaling. Depth uses near/far range separately. Do not shrink a viewport to simulate scissor.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [draw.md](draw.md).
 
-**Evidence / limits:** Physical scoped viewport; R131 negative.
+**Worked example:** For viewport (8,4,64,32), NDC (-0.5,0.5) maps to (24,28). With depth-range [0.2,0.8], NDC z=0 maps to 0.5.
 
-**Failure modes and oracle:** Exterior pixels leak, orientation or W errors. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Render with unequal viewport dimensions and nonzero origin, compare exact interior placement and target exterior. Reverse capture orientation only in the image comparison.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glViewport`. See [complete API index](api-reference.md).
+**Evidence scope:** Physical scoped viewport; R131 negative.
 
+**Related API entries:** `glViewport`. See the [core API index](api-reference.md).
+
+<a id="op-clipping"></a>
 ## Homogeneous clipping
 **Operation ID:** `clipping` · **Units:** USSE → TA → ISP
 
-Intersect geometry with clip volume before perspective divide, interpolating new vertices consistently. Preserve W and attribute linkage.
+Perform homogeneous clipping against the API clip inequalities before dividing by w. An edge crossing a clipping plane generates a vertex by interpolation in clip-space, together with the affected attributes. Exact native USSE/MTE clipping fields remain outside the published grammar.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [polygon-walkthrough.md](polygon-walkthrough.md).
 
-**Evidence / limits:** Bounded experimental paths.
+**Worked example:** At right plane x=w=1, edge A=(0,0,0,1), B=(2,1,0,1) intersects at t=0.5, position (1,0.5,0,1); attribute values 0 and 1 interpolate to 0.5.
 
-**Failure modes and oracle:** Near-plane sign, incorrect interpolation, clipped geometry. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use one fully outside primitive and one crossing x=w, compare expected clipped silhouette and interpolated color; distinguish incorrect perspective division from edge quantization.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glClipPlane`. See [complete API index](api-reference.md).
+**Evidence scope:** Bounded experimental paths.
 
+**Related API entries:** `glClipPlane`. See the [core API index](api-reference.md).
+
+<a id="op-culling"></a>
 ## Face culling
 **Operation ID:** `culling` · **Units:** TA → ISP
 
-Determine facing from transformed winding and front-face state, then discard configured faces; do not reorder surviving primitives.
+The signed projected area and configured front-face orientation classify a nondegenerate triangle. Culling is distinct from clipping: an inside-facing triangle can be discarded without moving its vertices. A coordinate-system reflection changes the sign of winding.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** Selected physical fixtures; full conformance pending.
+**Worked example:** A=(0,0), B=(4,0), C=(0,4) has signed double area +16; swapping B/C gives -16.
 
-**Failure modes and oracle:** All triangles vanish, flipped winding after Y reflection. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Draw both orientations with FRONT, BACK and disabled culling. Check that orientation changes only the selected triangle and depth remains unchanged where culled.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glCullFace`, `glFrontFace`. See [complete API index](api-reference.md).
+**Evidence scope:** Selected physical fixtures; full conformance pending.
 
+**Related API entries:** `glCullFace`, `glFrontFace`. See the [core API index](api-reference.md).
+
+<a id="op-scissor"></a>
 ## Scissor and empty rectangles
 **Operation ID:** `scissor` · **Units:** API → ISP → 2D → PBE
 
-Use half-open rectangle; R132/R133 private scratch preserves destination then native resolve only within scissor. Empty intersection must issue no draw/copy.
+The helper clips half-open unsigned rectangles to the framebuffer and classifies invalid, empty, partial or full coverage. Vitrail's historical scratch-resolve route preserves original viewport and limits the returned copy region, rather than claiming arbitrary ISP scissor encoding.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_gl_framebuffer_rect.h · vitrail_gl_framebuffer_rect](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_gl_framebuffer_rect.h).
 
-**Evidence / limits:** R132/R133 physical, 589824 pixels in R133, not zero-copy.
+**Worked example:** 64×64 with rectangle [10,45) × [12,49) contains 35×37 = 1,295 pixels; 2,801 other target pixels must remain intact.
 
-**Failure modes and oracle:** Out-of-rect writes; R131 failed exterior oracle; empty state. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test empty and fully outside rectangles, clipping beyond the right edge and partial writes with distinct exterior/depth sentinels. Historical 589,824 comparison is scoped, not all scissor states.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glScissor`. See [complete API index](api-reference.md).
+**Evidence scope:** R132/R133 physical, 589824 pixels in R133, not zero-copy.
 
+**Related API entries:** `glScissor`. See the [core API index](api-reference.md).
+
+<a id="op-subpixel"></a>
 ## Subpixel raster precision
 **Operation ID:** `subpixel` · **Units:** TA → ISP
 
-Coverage is determined by quantized screen-space coordinates and edge rules; evaluate phases independently from shader color.
+Subpixel precision concerns quantization of geometric edges relative to pixel sample centers. The actual hardware coordinate representation and edge rule must be calibrated independently of numerical API state such as GL_SUBPIXEL_BITS.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** R142 64 triangles, 262144 comparisons exact.
+**Worked example:** A 1/16-pixel displacement moves a coordinate by 0.0625. Translation from x=10.4375 to x=10.5 crosses a nominal center at 10.5; inclusion still depends on the oriented shared-edge rule.
 
-**Failure modes and oracle:** Edge cracks, overlap, off-by-one coverage. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Historical R142 compared 64 physical triangles and 262,144 pixels exactly. Extend with shared edges at several slopes and fractional positions; do not infer a bitfield from the result.
 
+**Evidence scope:** R142 64 triangles, 262144 comparisons exact.
+
+<a id="op-interpolation"></a>
 ## Perspective-correct interpolation
 **Operation ID:** `interpolation` · **Units:** USSE → PDS → TA → ISP
 
-Carry VS export semantics into FS attributes; perspective interpolation depends on W, coefficients and interpolation mode. Validate pairing and data transport.
+Screen-space barycentric weights follow signed opposite-edge areas. Perspective interpolation divides weighted a/w by weighted 1/w; fragment inputs must match linked stage positions/component roles. Flat values follow separate provoking rules.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [polygon-walkthrough.md](polygon-walkthrough.md).
 
-**Evidence / limits:** R136 two groups physical; full varying combinations pending.
+**Worked example:** For equal screen weights (1/3,1/3,1/3), attributes (0,0,1), w=(1,1,2), the perspective-correct attribute is (1/6)/(5/6)=0.2, not 1/3.
 
-**Failure modes and oracle:** Lost components, wrong perspective, PA bank mismatch. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use vertices with different w and nonconstant attributes. Compare selected interior samples against the calculated value, then preserve exterior and compare linked two-varying cases.
 
+**Evidence scope:** R136 two groups physical; full varying combinations pending.
+
+<a id="op-flat-color"></a>
 ## Flat and smooth color
 **Operation ID:** `flat-color` · **Units:** USSE → PDS → ISP
 
-Use provoking vertex for flat state where API specifies it, or interpolate per-vertex values; match source format and shader outputs.
+The public classifier identifies a bounded flat-color fragment-input semantic pattern; it is not a hardware flat-shading opcode. A constant fragment shader, a linked flat varying and a smooth varying coinciding numerically are distinct shader contracts.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_shader_ir_fragment_flat_color_input](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** Bounded color physical fixtures.
+**Worked example:** A triangle with vertex colors red, green, blue has ideal equal-w centroid RGB (1/3,1/3,1/3); flat provoking red instead yields (1,0,0).
 
-**Failure modes and oracle:** Stale exports, incorrect alpha, interpolation seams. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use different colors per vertex and examine interior, not only vertices or clear pixels. Changing provoking rule must not alter geometry or target layout.
 
+**Evidence scope:** Bounded color physical fixtures.
+
+<a id="op-depth"></a>
 ## Depth test and writes
 **Operation ID:** `depth` · **Units:** ISP → PBE → MMU
 
-Maintain separate depth attachment and compare/write mask; verify Z24X8/Z24S8 typing, clear and retirement. A clear depth value and storage encoding are distinct.
+A fragment compares incoming window-depth against stored depth when enabled; writes are separately masked. Clear and render operations require the packed aspect layout and correct preservation of unused or stencil bytes.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** R119/R120/R123 bounded; R143 preservation.
+**Worked example:** With stored depth 0.7 and incoming 0.4, LESS passes; with depth writes disabled the stored value remains 0.7, not 0.4.
 
-**Failure modes and oracle:** Wrong Z, stale clear, writing depth while depth mask disabled. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use overlap with red/green depths in both orders and test LESS, GREATER and disabled writes. Read back depth as well as color; observe R123 bounded aspect evidence only.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glDepthFunc`, `glDepthMask`. See [complete API index](api-reference.md).
+**Evidence scope:** R119/R120/R123 bounded; R143 preservation.
 
+**Related API entries:** `glDepthFunc`, `glDepthMask`. See the [core API index](api-reference.md).
+
+<a id="op-depth-range"></a>
 ## Depth range and polygon offset
 **Operation ID:** `depth-range` · **Units:** TA → ISP → PBE
 
-Convert normalized depth to configured range; polygon offset depends on slope and depth precision. Preserve depth state per draw.
+Map NDC z to the configured window-depth interval; polygon offset adds a slope-dependent term plus a representable-depth term under applicable state. Exact device bias representation and arithmetic require native validation.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [draw.md](draw.md).
 
-**Evidence / limits:** Selected R43 physical offset fixture.
+**Worked example:** For range [0.25,0.75] and NDC z=-0.5, zwin=0.25+(0.5/2)×0.5=0.375. Historical R43 reported a scoped 4,096-unit Z24 decrement per affected pixel.
 
-**Failure modes and oracle:** Z-fighting, wrong scaling, unexpected depth overwrite. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Hold geometry and depth function constant, vary range and bias independently; compare exact recorded depth for scoped positive and negative offsets.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glDepthRange`, `glDepthRangef`, `glPolygonOffset`. See [complete API index](api-reference.md).
+**Evidence scope:** Selected R43 physical offset fixture.
 
+**Related API entries:** `glDepthRange`, `glDepthRangef`, `glPolygonOffset`. See the [core API index](api-reference.md).
+
+<a id="op-stencil"></a>
 ## Stencil compare, mask and operations
 **Operation ID:** `stencil` · **Units:** ISP → PBE
 
-Stencil reference, read mask, function, fail/depth-fail/pass operation and write mask apply per fragment. Packed depth/stencil requires masked preservation.
+Stencil compare uses reference and compare mask; choose the fail/depth-fail/pass update, then apply write mask. Packed depth/stencil resources must preserve the nonwritten aspect.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** Bounded packed depth/stencil routes.
+**Worked example:** Old stencil 0xA5, replacement 0x3C, write mask 0x0F gives 0xAC. A compare mask 0xF0 and reference 0xA0 would pass EQUAL on the old value.
 
-**Failure modes and oracle:** Destroying depth on stencil update, wrong operation on depth fail. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use front/back winding and distinct fail/depth-fail/pass cases; check all packed words and depth preservation, not only final visible color.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glStencilFunc`, `glStencilFuncSeparate`, `glStencilMask`, `glStencilMaskSeparate`, `glStencilOp`, `glStencilOpSeparate`. See [complete API index](api-reference.md).
+**Evidence scope:** Bounded packed depth/stencil routes.
 
+**Related API entries:** `glStencilFunc`, `glStencilFuncSeparate`, `glStencilMask`, `glStencilMaskSeparate`, `glStencilOp`, `glStencilOpSeparate`. See the [core API index](api-reference.md).
+
+<a id="op-blending"></a>
 ## Color and alpha blending
 **Operation ID:** `blending` · **Units:** ISP → USSE → PBE
 
-Combine source and destination per RGB/alpha blend factors and equation, preserving draw order and native target format. Pre-copy destination if using scratch resolve.
+Blend consumes prior destination color, source output, factors and RGB/alpha equations. Attachment color format, alpha and ordering are part of admission; transparent operations cannot simply be reordered as opaque HSR.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** R44 and R136 scoped physical; not every equation.
+**Worked example:** Source red α=0.25 over blue with SRC_ALPHA/ONE_MINUS_SRC_ALPHA yields (0.25,0,0.75), near (64,0,191) for ideal RGBA8 RGB.
 
-**Failure modes and oracle:** Incorrect alpha, reordering transparent geometry, wrong destination. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test noncommutative draw order and distinct alpha factors, using nonopaque destination and separate color masks. R44 lightmap/additive examples are specific scopes.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glBlendColor`, `glBlendEquation`, `glBlendEquationSeparate`, `glBlendFunc`, `glBlendFuncSeparate`. See [complete API index](api-reference.md).
+**Evidence scope:** R44 and R136 scoped physical; not every equation.
 
+**Related API entries:** `glBlendColor`, `glBlendEquation`, `glBlendEquationSeparate`, `glBlendFunc`, `glBlendFuncSeparate`. See the [core API index](api-reference.md).
+
+<a id="op-color-mask"></a>
 ## Per-channel color writes
 **Operation ID:** `color-mask` · **Units:** ISP → PBE
 
-Only enabled color channels may update. Must preserve exterior and masked channels even if storage is packed.
+Color mask controls which components an operation may update. A mask over logical RGBA is not a native byte mask until target format and component layout are established.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** Limited physical clear/mask fixtures.
+**Worked example:** Old RGBA (10,20,30,40), new (200,150,100,50), red+alpha enabled yields (200,20,30,50). BGRA stores blue, green, red and alpha bytes in that order.
 
-**Failure modes and oracle:** Overwrite disabled channel or alpha. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run clear and shader draw with single-channel and mixed masks over nonuniform initial pixels. Verify preserved masked channels and exterior independently.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glColorMask`. See [complete API index](api-reference.md).
+**Evidence scope:** Limited physical clear/mask fixtures.
 
+**Related API entries:** `glColorMask`. See the [core API index](api-reference.md).
+
+<a id="op-alpha-test"></a>
 ## Discard and alpha test
 **Operation ID:** `alpha-test` · **Units:** USSE → ISP
 
-Fragment kill or legacy alpha comparison can defer depth writes; no early-depth assumption that ignores discard. Preserve shader order and comparison threshold.
+Legacy alpha comparison and shader discard are distinct frontend semantics; both can suppress fragment output. A cutout cannot be treated as unconditionally depth-writing opaque geometry before the shader determines discard.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [usse.md](usse.md).
 
-**Evidence / limits:** Selected physical alpha-test cases.
+**Worked example:** For threshold 0.5, incoming alpha 0.2 is rejected under GREATER while 0.8 passes. The rejected fragment must not overwrite previous color or depth.
 
-**Failure modes and oracle:** Depth written for discarded fragment, wrong threshold. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use a two-color texture with alpha below/above threshold, render overlapping geometry and compare both color and stored depth; preserve blending state to isolate discard.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glAlphaFunc`. See [complete API index](api-reference.md).
+**Evidence scope:** Selected physical alpha-test cases.
 
+**Related API entries:** `glAlphaFunc`. See the [core API index](api-reference.md).
+
+<a id="op-multisample"></a>
 ## MSAA and coverage masks
 **Operation ID:** `multisample` · **Units:** ISP → PBE
 
-Per-sample coverage/storage and resolve are distinct from one-sample rendering. API exposure requires qualified multisample attachment and resolve contracts.
+A multisampled attachment has per-sample coverage and potentially per-sample depth/stencil state. Resolve semantics and sample positions must be validated independent of the ordinary single-sample draw. The public path does not establish native MSAA.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** Unqualified.
+**Worked example:** An illustrative 4-sample edge covers two samples with opaque red over black; a simple equal-weight resolve yields half red. That is an oracle example, not SGX sample placement.
 
-**Failure modes and oracle:** Wrong sample count, resolve, sample mask; do not advertise. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Qualify actual supported sample counts, edge sample coverage, masked updates and resolve destination. Reject unsupported counts instead of advertising them.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glSampleCoverage`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified.
 
+**Related API entries:** `glSampleCoverage`. See the [core API index](api-reference.md).
+
+<a id="op-queries"></a>
 ## Occlusion and timing queries
 **Operation ID:** `queries` · **Units:** ISP → DRM
 
-Accumulate exact API-defined results at the correct stage; retain query lifetime until result available; not-issued must not count. GPU timestamps cannot be substituted with CPU wall clock.
+Occlusion or timing queries associate an interval with the correct context and execution generation. Availability and result retrieval must not expose stale data from a prior query; raw IRQ/events do not substitute for a query counter.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Architecture reference:** [kernel-execution.md](kernel-execution.md).
 
-**Evidence / limits:** Unqualified.
+**Worked example:** Two sequential query objects Q7 and Q8 can complete independently; a result identified as Q7 must never mark Q8 available. An empty occlusion interval expects zero in an API-semantic example.
 
-**Failure modes and oracle:** Stale counters, false result availability, nonmonotonic time. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare a fully occluded primitive, a visible one and an empty interval, then test interleaved clients and delayed result availability. No hardware query encoding is published.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glBeginQuery`, `glDeleteQueries`, `glEndQuery`, `glGenQueries`, `glGetQueryObjectiv`, `glGetQueryObjectuiv`, `glGetQueryiv`, `glIsQuery`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified.
 
+**Related API entries:** `glBeginQuery`, `glDeleteQueries`, `glEndQuery`, `glGenQueries`, `glGetQueryObjectiv`, `glGetQueryObjectuiv`, `glGetQueryiv`, `glIsQuery`. See the [core API index](api-reference.md).
+
+<a id="op-render-pass"></a>
 ## Render target lifecycle
 **Operation ID:** `render-pass` · **Units:** TA → ISP → PBE → MMU
 
-Clear/load/store semantics, consistent framebuffer dimensions and pitch, attachment dependencies; do not close before producer work retires.
+The checked render-pass model associates a writer ticket and content generation with load/preserve/discard and store outcomes. A pending writer forbids CPU overwrite; finish requires the matching receipt, not merely an elapsed timeout.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_render_pass.h · remesa_render_pass_finish](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_render_pass.h).
 
-**Evidence / limits:** Bounded typed scene contracts physical.
+**Worked example:** A texture target initialized at generation 5 becomes a candidate writer for serial 9; a receipt for serial 8 cannot publish its new content. Exact model state changes depend on validated ticket.
 
-**Failure modes and oracle:** Wrong load/store, read-before-retire, stale attachment. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run test_render_pass.c including rejected stale receipt, paired finish, cancellation and failure. Physical render-pass qualification still requires actual consumer generation.
 
+**Evidence scope:** Bounded typed scene contracts physical.
+
+<a id="op-clear"></a>
 ## Color, depth and stencil clear
 **Operation ID:** `clear` · **Units:** 2D → ISP → PBE
 
-Full clear may use a qualified native fill or target initialization; partial/masked clears need exact preserving semantics and depth/stencil rules.
+The clear lease/plan validates the target, dimensions/pitch and the operation receipt independently of a regular shader draw. Clearing alpha-bearing BGRA cannot be treated as opaque BGRX; depth/stencil masks and scissor remain separate.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_color_clear_contract.h · vitrail_clear_color_plan](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_color_clear_contract.h).
 
-**Evidence / limits:** R143 native BGRA color clear, not general masks.
+**Worked example:** For 64×64 tightly packed BGRA8, 4,096 pixels occupy 16,384 bytes; clear (R,G,B,A)=(255,0,64,128) gives bytes 40 00 FF 80 in hex per pixel.
 
-**Failure modes and oracle:** Alpha mismatch, depth corruption, scissor overwritten. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare BGRA channels including alpha, unchanged depth and masked/clipped regions; R143 physical color clear identifies the bounded route, not all clears.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glClear`, `glClearAccum`, `glClearColor`, `glClearDepth`, `glClearDepthf`, `glClearIndex`, `glClearStencil`. See [complete API index](api-reference.md).
+**Evidence scope:** R143 native BGRA color clear, not general masks.
 
+**Related API entries:** `glClear`, `glClearAccum`, `glClearColor`, `glClearDepth`, `glClearDepthf`, `glClearIndex`, `glClearStencil`. See the [core API index](api-reference.md).
+
+<a id="op-framebuffer"></a>
 ## FBO, textures and renderbuffers
 **Operation ID:** `framebuffer` · **Units:** API → MMU → PBE
 
-Check completeness: format, dimensions, sample count, level and attachment lifetime. Rebind changes access role; no accidental read/write alias.
+Framebuffer completeness and target admission require matching dimensions, format, layouts and retained references. Renderbuffer attachment, texture attachment and Xorg pbuffer have different ownership and presentation semantics.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/vitrail_render_pass.h · remesa_render_pass_admit](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/vitrail_render_pass.h).
 
-**Evidence / limits:** Physical bounded FBO and pbuffer paths.
+**Worked example:** Color 64×64 RGBA8 and depth 64×64 Z24S8 each need 16,384 logical bytes. Replacing depth with 32×32 cannot silently reuse the same paired-scene plan.
 
-**Failure modes and oracle:** GL_FRAMEBUFFER_INCOMPLETE, invalid level, feedback loop. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test incomplete attachment combinations before issue, then qualified render targets and exact readback/presentation. Keep pbuffer export distinct from FBO rendering.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glBindFramebuffer`, `glBindRenderbuffer`, `glCheckFramebufferStatus`, `glDeleteFramebuffers`, `glDeleteRenderbuffers`, `glFramebufferRenderbuffer`, `glFramebufferTexture2D`, `glGenFramebuffers`, `glGenRenderbuffers`, `glIsFramebuffer`, `glIsRenderbuffer`, `glRenderbufferStorage`. See [complete API index](api-reference.md).
+**Evidence scope:** Physical bounded FBO and pbuffer paths.
 
+**Related API entries:** `glBindFramebuffer`, `glBindRenderbuffer`, `glCheckFramebufferStatus`, `glDeleteFramebuffers`, `glDeleteRenderbuffers`, `glFramebufferRenderbuffer`, `glFramebufferTexture2D`, `glGenFramebuffers`, `glGenRenderbuffers`, `glIsFramebuffer`, `glIsRenderbuffer`, `glRenderbufferStorage`. See the [core API index](api-reference.md).
+
+<a id="op-readpixels"></a>
 ## Readback and pack layout
 **Operation ID:** `readpixels` · **Units:** PBE → 2D → MMU
 
-Wait for the exact producer; validate pack format, alignment and pitch, read only bounded region. Distinguish CPU readback from GPU raster execution.
+Readback requires retired visible data and correct source pitch, offset, format and pack orientation. The DMA-BUF snapshot helper is a software snapshot route, not proof of the native render itself.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/vitrail_dmabuf_snapshot.h · remesa_dmabuf_read](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_dmabuf_snapshot.h).
 
-**Evidence / limits:** R143 official prerequisite read_pixels pass.
+**Worked example:** For conventional default pack alignment 4 and RGB bytes for width 5, logical row is 15 bytes, packed row stride 16; two rows reach 31 exclusive bytes if no trailing padding is written.
 
-**Failure modes and oracle:** Stale pixels, wrong row order, invalid format, premature mapping. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use odd-width rows and distinct per-row/channel data; verify exact returned bytes, pack padding and error on unsupported layout. Historical official read_pixels case passed a scoped physical route.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glGetTexImage`, `glReadPixels`. See [complete API index](api-reference.md).
+**Evidence scope:** R143 official prerequisite read_pixels pass.
 
+**Related API entries:** `glGetTexImage`, `glReadPixels`. See the [core API index](api-reference.md).
+
+<a id="op-flush"></a>
 ## Flush and finish
 **Operation ID:** `flush` · **Units:** API → DRM → FENCE
 
-Flush makes queued work eligible; finish waits for required completion. Do not equate submit return with actual retirement or panel scanout.
+Flush schedules pending work as required by the API, while finish establishes completion of relevant earlier operations. The public lifetime model requires explicit matching retirement and separate publish; a flush-success status is not a final fence.
 
-**Implementation anchor:** Gallium draw_vbo, clear, framebuffer state and vertex state: vitrail_screen.c, vitrail_draw.c, vitrail_native_draw_plan.c. Exact native route selected by admitted state; not every API entry point issues GPU work.
+**Published source:** [vitrail-3D/beta-core/include/remesa/resource.h · remesa_resource_retire](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/include/remesa/resource.h).
 
-**Evidence / limits:** Bounded retirement proofs.
+**Worked example:** If operation 11 is pending and a later API flush returns, resource unmap must still be refused until the authenticated completion for 11 and relevant consumers retire.
 
-**Failure modes and oracle:** Premature signal, unnecessary blocking, uncertain DMA. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run the public driver-lab ordering cases, then a physical flush/finish sequence followed by dependent readback; reject delayed or mismatched receipts.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glFinish`, `glFlush`. See [complete API index](api-reference.md).
+**Evidence scope:** Bounded retirement proofs.
+
+**Related API entries:** `glFinish`, `glFlush`. See the [core API index](api-reference.md).

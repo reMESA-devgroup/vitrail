@@ -1,5 +1,10 @@
 # Vitrail engineering flows
 
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Interactive state-machine inspector" src="assets/hardware/index.html#state"></iframe>
+<figcaption>Interactive state-machine inspector · <a href="assets/hardware/index.html#state">Open standalone view</a></figcaption>
+</figure>
+
 This visual handbook complements the DDK and the [public architecture atlas](atlas.md): the Atlas maps source membership and literal references, while the flows here describe intended software control and data paths. An arrow is not proof that every hardware operation is qualified.
 
 - [Architecture and rendering](flows-render.md)

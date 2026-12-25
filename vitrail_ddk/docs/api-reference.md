@@ -6,574 +6,574 @@
 
 | Name | Introduced / included | Semantic operation family |
 | --- | --- | --- |
-| `glAccum` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glActiveTexture` | GL 1.3, GLES 2.0 | [Multiple texture samplers](ops-texture.md) |
-| `glAlphaFunc` | GL 1.0 | [Discard and alpha test](ops-3d.md) |
-| `glAreTexturesResident` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glArrayElement` | GL 1.1 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glAttachShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glBegin` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glBeginQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glBindAttribLocation` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glBindBuffer` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glBindFramebuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glBindRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glBindTexture` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glBitmap` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glBlendColor` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md) |
-| `glBlendEquation` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md) |
-| `glBlendEquationSeparate` | GL 2.0, GLES 2.0 | [Color and alpha blending](ops-3d.md) |
-| `glBlendFunc` | GL 1.0, GLES 2.0 | [Color and alpha blending](ops-3d.md) |
-| `glBlendFuncSeparate` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md) |
-| `glBufferData` | GL 1.5, GLES 2.0 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glBufferSubData` | GL 1.5, GLES 2.0 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glCallList` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glCallLists` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glCheckFramebufferStatus` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glClear` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearAccum` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearColor` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearDepth` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearDepthf` | GLES 2.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearIndex` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClearStencil` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md) |
-| `glClientActiveTexture` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glClipPlane` | GL 1.0 | [Homogeneous clipping](ops-3d.md) |
-| `glColor3b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3ub` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3ubv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3ui` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3uiv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3us` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor3usv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4ub` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4ubv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4ui` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4uiv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4us` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColor4usv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glColorMask` | GL 1.0, GLES 2.0 | [Per-channel color writes](ops-3d.md) |
-| `glColorMaterial` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glColorPointer` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glCompileShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glCompressedTexImage1D` | GL 1.3 | [Texture image allocation](ops-texture.md) |
-| `glCompressedTexImage2D` | GL 1.3, GLES 2.0 | [Texture image allocation](ops-texture.md) |
-| `glCompressedTexImage3D` | GL 1.3 | [Texture image allocation](ops-texture.md) |
-| `glCompressedTexSubImage1D` | GL 1.3 | [Texture image allocation](ops-texture.md) |
-| `glCompressedTexSubImage2D` | GL 1.3, GLES 2.0 | [Texture image allocation](ops-texture.md) |
-| `glCompressedTexSubImage3D` | GL 1.3 | [Texture image allocation](ops-texture.md) |
-| `glCopyPixels` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glCopyTexImage1D` | GL 1.1 | [CopyTexImage / framebuffer texture copy](ops-texture.md) |
-| `glCopyTexImage2D` | GL 1.1, GLES 2.0 | [CopyTexImage / framebuffer texture copy](ops-texture.md) |
-| `glCopyTexSubImage1D` | GL 1.1 | [CopyTexImage / framebuffer texture copy](ops-texture.md) |
-| `glCopyTexSubImage2D` | GL 1.1, GLES 2.0 | [CopyTexImage / framebuffer texture copy](ops-texture.md) |
-| `glCopyTexSubImage3D` | GL 1.2 | [CopyTexImage / framebuffer texture copy](ops-texture.md) |
-| `glCreateProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glCreateShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glCullFace` | GL 1.0, GLES 2.0 | [Face culling](ops-3d.md) |
-| `glDeleteBuffers` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glDeleteFramebuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glDeleteLists` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glDeleteProgram` | GL 2.0, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glDeleteQueries` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glDeleteRenderbuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glDeleteShader` | GL 2.0, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glDeleteTextures` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glDepthFunc` | GL 1.0, GLES 2.0 | [Depth test and writes](ops-3d.md) |
-| `glDepthMask` | GL 1.0, GLES 2.0 | [Depth test and writes](ops-3d.md) |
-| `glDepthRange` | GL 1.0 | [Depth range and polygon offset](ops-3d.md) |
-| `glDepthRangef` | GLES 2.0 | [Depth range and polygon offset](ops-3d.md) |
-| `glDetachShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glDisable` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glDisableClientState` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md) |
-| `glDisableVertexAttribArray` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glDrawArrays` | GL 1.1, GLES 2.0 | [Primitive assembly](ops-3d.md) |
-| `glDrawBuffer` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glDrawBuffers` | GL 2.0 | [State and capability queries](ops-legacy.md) |
-| `glDrawElements` | GL 1.1, GLES 2.0 | [Indexed draws](ops-3d.md) |
-| `glDrawPixels` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glDrawRangeElements` | GL 1.2 | [Indexed draws](ops-3d.md) |
-| `glEdgeFlag` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glEdgeFlagPointer` | GL 1.1 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glEdgeFlagv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glEnable` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glEnableClientState` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md) |
-| `glEnableVertexAttribArray` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glEnd` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glEndList` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glEndQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glEvalCoord1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord1dv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord1fv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord2dv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalCoord2fv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalMesh1` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalMesh2` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalPoint1` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glEvalPoint2` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glFeedbackBuffer` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glFinish` | GL 1.0, GLES 2.0 | [Flush and finish](ops-3d.md) |
-| `glFlush` | GL 1.0, GLES 2.0 | [Flush and finish](ops-3d.md) |
-| `glFogCoordPointer` | GL 1.4 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogCoordd` | GL 1.4 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogCoorddv` | GL 1.4 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogCoordf` | GL 1.4 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogCoordfv` | GL 1.4 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogi` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glFogiv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glFramebufferRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glFramebufferTexture2D` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glFrontFace` | GL 1.0, GLES 2.0 | [Face culling](ops-3d.md) |
-| `glFrustum` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glGenBuffers` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glGenFramebuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glGenLists` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glGenQueries` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glGenRenderbuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glGenTextures` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glGenerateMipmap` | GLES 2.0 | [Mipmaps and LOD](ops-texture.md) |
-| `glGetActiveAttrib` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetActiveUniform` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetAttachedShaders` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetAttribLocation` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetBooleanv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetBufferParameteriv` | GL 1.5, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetBufferPointerv` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glGetBufferSubData` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glGetClipPlane` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetCompressedTexImage` | GL 1.3 | [State and capability queries](ops-legacy.md) |
-| `glGetDoublev` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetError` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetFloatv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetFramebufferAttachmentParameteriv` | GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetIntegerv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetLightfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetLightiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetMapdv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetMapfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetMapiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetMaterialfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetMaterialiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetPixelMapfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetPixelMapuiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetPixelMapusv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetPointerv` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glGetPolygonStipple` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetProgramInfoLog` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetProgramiv` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetQueryObjectiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glGetQueryObjectuiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glGetQueryiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glGetRenderbufferParameteriv` | GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetShaderInfoLog` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetShaderPrecisionFormat` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetShaderSource` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetShaderiv` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glGetString` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexEnvfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexEnviv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexGendv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexGenfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexGeniv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexImage` | GL 1.0 | [Readback and pack layout](ops-3d.md) |
-| `glGetTexLevelParameterfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexLevelParameteriv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glGetTexParameterfv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glGetTexParameteriv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glGetUniformLocation` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glGetUniformfv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glGetUniformiv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glGetVertexAttribPointerv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetVertexAttribdv` | GL 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetVertexAttribfv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glGetVertexAttribiv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glHint` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glIndexMask` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glIndexPointer` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glIndexd` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexdv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexf` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexfv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexi` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glIndexiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glIndexs` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexsv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glIndexub` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glIndexubv` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glInitNames` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glInterleavedArrays` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md) |
-| `glIsBuffer` | GL 1.5, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glIsEnabled` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glIsFramebuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glIsList` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glIsProgram` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glIsQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md) |
-| `glIsRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glIsShader` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glIsTexture` | GL 1.1, GLES 2.0 | [State and capability queries](ops-legacy.md) |
-| `glLightModelf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightModelfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightModeli` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightModeliv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLighti` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLightiv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glLineStipple` | GL 1.0 | [Lines, strips and loops](ops-3d.md) |
-| `glLineWidth` | GL 1.0, GLES 2.0 | [Lines, strips and loops](ops-3d.md) |
-| `glLinkProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glListBase` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glLoadIdentity` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glLoadMatrixd` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glLoadMatrixf` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glLoadName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glLoadTransposeMatrixd` | GL 1.3 | [State and capability queries](ops-legacy.md) |
-| `glLoadTransposeMatrixf` | GL 1.3 | [State and capability queries](ops-legacy.md) |
-| `glLogicOp` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glMap1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMap1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMap2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMap2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMapBuffer` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glMapGrid1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMapGrid1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMapGrid2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMapGrid2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md) |
-| `glMaterialf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glMaterialfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glMateriali` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glMaterialiv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glMatrixMode` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glMultMatrixd` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glMultMatrixf` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glMultTransposeMatrixd` | GL 1.3 | [State and capability queries](ops-legacy.md) |
-| `glMultTransposeMatrixf` | GL 1.3 | [State and capability queries](ops-legacy.md) |
-| `glMultiDrawArrays` | GL 1.4 | [Primitive assembly](ops-3d.md) |
-| `glMultiDrawElements` | GL 1.4 | [Indexed draws](ops-3d.md) |
-| `glMultiTexCoord1d` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1f` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1i` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1s` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord1sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2d` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2f` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2i` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2s` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord2sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3d` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3f` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3i` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3s` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord3sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4d` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4f` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4i` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4s` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glMultiTexCoord4sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md) |
-| `glNewList` | GL 1.0 | [Display lists](ops-legacy.md) |
-| `glNormal3b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormal3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glNormalPointer` | GL 1.1 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glOrtho` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glPassThrough` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glPixelMapfv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelMapuiv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelMapusv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelStoref` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelStorei` | GL 1.0, GLES 2.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelTransferf` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelTransferi` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPixelZoom` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glPointParameterf` | GL 1.4 | [Points](ops-3d.md) |
-| `glPointParameterfv` | GL 1.4 | [Points](ops-3d.md) |
-| `glPointParameteri` | GL 1.4 | [Points](ops-3d.md) |
-| `glPointParameteriv` | GL 1.4 | [Points](ops-3d.md) |
-| `glPointSize` | GL 1.0 | [Points](ops-3d.md) |
-| `glPolygonMode` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glPolygonOffset` | GL 1.1, GLES 2.0 | [Depth range and polygon offset](ops-3d.md) |
-| `glPolygonStipple` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glPopAttrib` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glPopClientAttrib` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glPopMatrix` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glPopName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glPrioritizeTextures` | GL 1.1 | [Object names, lifecycle and state binding](ops-legacy.md) |
-| `glPushAttrib` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glPushClientAttrib` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glPushMatrix` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glPushName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glRasterPos2d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos2sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos3sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glRasterPos4sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glReadBuffer` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glReadPixels` | GL 1.0, GLES 2.0 | [Readback and pack layout](ops-3d.md) |
-| `glRectd` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRectdv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRectf` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRectfv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRecti` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRectiv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRects` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glRectsv` | GL 1.0 | [State and capability queries](ops-legacy.md) |
-| `glReleaseShaderCompiler` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glRenderMode` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glRenderbufferStorage` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md) |
-| `glRotated` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glRotatef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glSampleCoverage` | GL 1.3, GLES 2.0 | [MSAA and coverage masks](ops-3d.md) |
-| `glScaled` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glScalef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glScissor` | GL 1.0, GLES 2.0 | [Scissor and empty rectangles](ops-3d.md) |
-| `glSecondaryColor3b` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3bv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3d` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3dv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3f` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3fv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3i` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3iv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3s` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3sv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3ub` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3ubv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3ui` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3uiv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3us` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColor3usv` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSecondaryColorPointer` | GL 1.4 | [State and capability queries](ops-legacy.md) |
-| `glSelectBuffer` | GL 1.0 | [Selection/feedback modes](ops-legacy.md) |
-| `glShadeModel` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md) |
-| `glShaderBinary` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glShaderSource` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glStencilFunc` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glStencilFuncSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glStencilMask` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glStencilMaskSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glStencilOp` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glStencilOpSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md) |
-| `glTexCoord1d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord1sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord2sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoord4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glTexCoordPointer` | GL 1.1 | [State and capability queries](ops-legacy.md) |
-| `glTexEnvf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexEnvfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexEnvi` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexEnviv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGend` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGendv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGenf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGenfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGeni` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexGeniv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md) |
-| `glTexImage1D` | GL 1.0 | [Texture image allocation](ops-texture.md) |
-| `glTexImage2D` | GL 1.0, GLES 2.0 | [Texture image allocation](ops-texture.md) |
-| `glTexImage3D` | GL 1.2 | [Texture image allocation](ops-texture.md) |
-| `glTexParameterf` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glTexParameterfv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glTexParameteri` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glTexParameteriv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md) |
-| `glTexSubImage1D` | GL 1.1 | [Subimage and partial update](ops-texture.md) |
-| `glTexSubImage2D` | GL 1.1, GLES 2.0 | [Subimage and partial update](ops-texture.md) |
-| `glTexSubImage3D` | GL 1.2 | [Subimage and partial update](ops-texture.md) |
-| `glTranslated` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glTranslatef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md) |
-| `glUniform1f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform1fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform1i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform1iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform2f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform2fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform2i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform2iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform3f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform3fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform3i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform3iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform4f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform4fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform4i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniform4iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix2fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix2x3fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix2x4fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix3fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix3x2fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix3x4fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix4fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix4x2fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUniformMatrix4x3fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md) |
-| `glUnmapBuffer` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md) |
-| `glUseProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glValidateProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md) |
-| `glVertex2d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex2sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertex4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md) |
-| `glVertexAttrib1d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib1dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib1f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib1fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib1s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib1sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib2sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib3sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nbv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Niv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nsv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nub` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nubv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nuiv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4Nusv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4bv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4iv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4ubv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4uiv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttrib4usv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexAttribPointer` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md) |
-| `glVertexPointer` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md) |
-| `glViewport` | GL 1.0, GLES 2.0 | [Viewport and coordinate mapping](ops-3d.md) |
-| `glWindowPos2d` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2dv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2f` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2fv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2i` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2iv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2s` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos2sv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3d` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3dv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3f` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3fv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3i` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3iv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3s` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
-| `glWindowPos3sv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md) |
+| `glAccum` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glActiveTexture` | GL 1.3, GLES 2.0 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glAlphaFunc` | GL 1.0 | [Discard and alpha test](ops-3d.md#op-alpha-test) |
+| `glAreTexturesResident` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glArrayElement` | GL 1.1 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glAttachShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glBegin` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glBeginQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glBindAttribLocation` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glBindBuffer` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glBindFramebuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glBindRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glBindTexture` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glBitmap` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glBlendColor` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md#op-blending) |
+| `glBlendEquation` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md#op-blending) |
+| `glBlendEquationSeparate` | GL 2.0, GLES 2.0 | [Color and alpha blending](ops-3d.md#op-blending) |
+| `glBlendFunc` | GL 1.0, GLES 2.0 | [Color and alpha blending](ops-3d.md#op-blending) |
+| `glBlendFuncSeparate` | GL 1.4, GLES 2.0 | [Color and alpha blending](ops-3d.md#op-blending) |
+| `glBufferData` | GL 1.5, GLES 2.0 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glBufferSubData` | GL 1.5, GLES 2.0 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glCallList` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glCallLists` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glCheckFramebufferStatus` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glClear` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearAccum` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearColor` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearDepth` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearDepthf` | GLES 2.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearIndex` | GL 1.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClearStencil` | GL 1.0, GLES 2.0 | [Color, depth and stencil clear](ops-3d.md#op-clear) |
+| `glClientActiveTexture` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glClipPlane` | GL 1.0 | [Homogeneous clipping](ops-3d.md#op-clipping) |
+| `glColor3b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3ub` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3ubv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3ui` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3uiv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3us` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor3usv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4ub` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4ubv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4ui` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4uiv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4us` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColor4usv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glColorMask` | GL 1.0, GLES 2.0 | [Per-channel color writes](ops-3d.md#op-color-mask) |
+| `glColorMaterial` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glColorPointer` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glCompileShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glCompressedTexImage1D` | GL 1.3 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCompressedTexImage2D` | GL 1.3, GLES 2.0 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCompressedTexImage3D` | GL 1.3 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCompressedTexSubImage1D` | GL 1.3 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCompressedTexSubImage2D` | GL 1.3, GLES 2.0 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCompressedTexSubImage3D` | GL 1.3 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glCopyPixels` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glCopyTexImage1D` | GL 1.1 | [CopyTexImage / framebuffer texture copy](ops-texture.md#op-texture-copy) |
+| `glCopyTexImage2D` | GL 1.1, GLES 2.0 | [CopyTexImage / framebuffer texture copy](ops-texture.md#op-texture-copy) |
+| `glCopyTexSubImage1D` | GL 1.1 | [CopyTexImage / framebuffer texture copy](ops-texture.md#op-texture-copy) |
+| `glCopyTexSubImage2D` | GL 1.1, GLES 2.0 | [CopyTexImage / framebuffer texture copy](ops-texture.md#op-texture-copy) |
+| `glCopyTexSubImage3D` | GL 1.2 | [CopyTexImage / framebuffer texture copy](ops-texture.md#op-texture-copy) |
+| `glCreateProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glCreateShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glCullFace` | GL 1.0, GLES 2.0 | [Face culling](ops-3d.md#op-culling) |
+| `glDeleteBuffers` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glDeleteFramebuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glDeleteLists` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glDeleteProgram` | GL 2.0, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glDeleteQueries` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glDeleteRenderbuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glDeleteShader` | GL 2.0, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glDeleteTextures` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glDepthFunc` | GL 1.0, GLES 2.0 | [Depth test and writes](ops-3d.md#op-depth) |
+| `glDepthMask` | GL 1.0, GLES 2.0 | [Depth test and writes](ops-3d.md#op-depth) |
+| `glDepthRange` | GL 1.0 | [Depth range and polygon offset](ops-3d.md#op-depth-range) |
+| `glDepthRangef` | GLES 2.0 | [Depth range and polygon offset](ops-3d.md#op-depth-range) |
+| `glDetachShader` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glDisable` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glDisableClientState` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glDisableVertexAttribArray` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glDrawArrays` | GL 1.1, GLES 2.0 | [Primitive assembly](ops-3d.md#op-primitive-assembly) |
+| `glDrawBuffer` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glDrawBuffers` | GL 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glDrawElements` | GL 1.1, GLES 2.0 | [Indexed draws](ops-3d.md#op-indexed) |
+| `glDrawPixels` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glDrawRangeElements` | GL 1.2 | [Indexed draws](ops-3d.md#op-indexed) |
+| `glEdgeFlag` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glEdgeFlagPointer` | GL 1.1 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glEdgeFlagv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glEnable` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glEnableClientState` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glEnableVertexAttribArray` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glEnd` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glEndList` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glEndQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glEvalCoord1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord1dv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord1fv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord2dv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalCoord2fv` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalMesh1` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalMesh2` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalPoint1` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glEvalPoint2` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glFeedbackBuffer` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glFinish` | GL 1.0, GLES 2.0 | [Flush and finish](ops-3d.md#op-flush) |
+| `glFlush` | GL 1.0, GLES 2.0 | [Flush and finish](ops-3d.md#op-flush) |
+| `glFogCoordPointer` | GL 1.4 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogCoordd` | GL 1.4 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogCoorddv` | GL 1.4 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogCoordf` | GL 1.4 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogCoordfv` | GL 1.4 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogi` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFogiv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glFramebufferRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glFramebufferTexture2D` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glFrontFace` | GL 1.0, GLES 2.0 | [Face culling](ops-3d.md#op-culling) |
+| `glFrustum` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glGenBuffers` | GL 1.5, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glGenFramebuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glGenLists` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glGenQueries` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glGenRenderbuffers` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glGenTextures` | GL 1.1, GLES 2.0 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glGenerateMipmap` | GLES 2.0 | [Mipmaps and LOD](ops-texture.md#op-texture-mip) |
+| `glGetActiveAttrib` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetActiveUniform` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetAttachedShaders` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetAttribLocation` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetBooleanv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetBufferParameteriv` | GL 1.5, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetBufferPointerv` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glGetBufferSubData` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glGetClipPlane` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetCompressedTexImage` | GL 1.3 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetDoublev` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetError` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetFloatv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetFramebufferAttachmentParameteriv` | GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetIntegerv` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetLightfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetLightiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetMapdv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetMapfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetMapiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetMaterialfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetMaterialiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetPixelMapfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetPixelMapuiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetPixelMapusv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetPointerv` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetPolygonStipple` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetProgramInfoLog` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetProgramiv` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetQueryObjectiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glGetQueryObjectuiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glGetQueryiv` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glGetRenderbufferParameteriv` | GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetShaderInfoLog` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetShaderPrecisionFormat` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetShaderSource` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetShaderiv` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glGetString` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexEnvfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexEnviv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexGendv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexGenfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexGeniv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexImage` | GL 1.0 | [Readback and pack layout](ops-3d.md#op-readpixels) |
+| `glGetTexLevelParameterfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexLevelParameteriv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetTexParameterfv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glGetTexParameteriv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glGetUniformLocation` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glGetUniformfv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glGetUniformiv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glGetVertexAttribPointerv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetVertexAttribdv` | GL 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetVertexAttribfv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glGetVertexAttribiv` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glHint` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexMask` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexPointer` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexd` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexdv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexf` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexfv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexi` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexs` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexsv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glIndexub` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIndexubv` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glInitNames` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glInterleavedArrays` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glIsBuffer` | GL 1.5, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIsEnabled` | GL 1.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIsFramebuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glIsList` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glIsProgram` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIsQuery` | GL 1.5 | [Occlusion and timing queries](ops-3d.md#op-queries) |
+| `glIsRenderbuffer` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glIsShader` | GL 2.0, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glIsTexture` | GL 1.1, GLES 2.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glLightModelf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightModelfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightModeli` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightModeliv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLighti` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLightiv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glLineStipple` | GL 1.0 | [Lines, strips and loops](ops-3d.md#op-lines) |
+| `glLineWidth` | GL 1.0, GLES 2.0 | [Lines, strips and loops](ops-3d.md#op-lines) |
+| `glLinkProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glListBase` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glLoadIdentity` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glLoadMatrixd` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glLoadMatrixf` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glLoadName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glLoadTransposeMatrixd` | GL 1.3 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glLoadTransposeMatrixf` | GL 1.3 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glLogicOp` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glMap1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMap1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMap2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMap2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMapBuffer` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glMapGrid1d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMapGrid1f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMapGrid2d` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMapGrid2f` | GL 1.0 | [Evaluators and legacy geometry generation](ops-legacy.md#op-evaluator) |
+| `glMaterialf` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glMaterialfv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glMateriali` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glMaterialiv` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glMatrixMode` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glMultMatrixd` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glMultMatrixf` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glMultTransposeMatrixd` | GL 1.3 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glMultTransposeMatrixf` | GL 1.3 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glMultiDrawArrays` | GL 1.4 | [Primitive assembly](ops-3d.md#op-primitive-assembly) |
+| `glMultiDrawElements` | GL 1.4 | [Indexed draws](ops-3d.md#op-indexed) |
+| `glMultiTexCoord1d` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1f` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1i` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1s` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord1sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2d` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2f` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2i` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2s` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord2sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3d` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3f` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3i` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3s` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord3sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4d` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4dv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4f` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4fv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4i` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4iv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4s` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glMultiTexCoord4sv` | GL 1.3 | [Multiple texture samplers](ops-texture.md#op-texture-multi) |
+| `glNewList` | GL 1.0 | [Display lists](ops-legacy.md#op-display-list) |
+| `glNormal3b` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3bv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormal3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glNormalPointer` | GL 1.1 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glOrtho` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glPassThrough` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glPixelMapfv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelMapuiv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelMapusv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelStoref` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelStorei` | GL 1.0, GLES 2.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelTransferf` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelTransferi` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPixelZoom` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glPointParameterf` | GL 1.4 | [Points](ops-3d.md#op-points) |
+| `glPointParameterfv` | GL 1.4 | [Points](ops-3d.md#op-points) |
+| `glPointParameteri` | GL 1.4 | [Points](ops-3d.md#op-points) |
+| `glPointParameteriv` | GL 1.4 | [Points](ops-3d.md#op-points) |
+| `glPointSize` | GL 1.0 | [Points](ops-3d.md#op-points) |
+| `glPolygonMode` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPolygonOffset` | GL 1.1, GLES 2.0 | [Depth range and polygon offset](ops-3d.md#op-depth-range) |
+| `glPolygonStipple` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPopAttrib` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPopClientAttrib` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPopMatrix` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glPopName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glPrioritizeTextures` | GL 1.1 | [Object names, lifecycle and state binding](ops-legacy.md#op-objects) |
+| `glPushAttrib` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPushClientAttrib` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glPushMatrix` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glPushName` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glRasterPos2d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos2sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos3sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4d` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4dv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4f` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4fv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4i` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4iv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4s` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glRasterPos4sv` | GL 1.0 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glReadBuffer` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glReadPixels` | GL 1.0, GLES 2.0 | [Readback and pack layout](ops-3d.md#op-readpixels) |
+| `glRectd` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRectdv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRectf` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRectfv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRecti` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRectiv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRects` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glRectsv` | GL 1.0 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glReleaseShaderCompiler` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glRenderMode` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glRenderbufferStorage` | GLES 2.0 | [FBO, textures and renderbuffers](ops-3d.md#op-framebuffer) |
+| `glRotated` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glRotatef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glSampleCoverage` | GL 1.3, GLES 2.0 | [MSAA and coverage masks](ops-3d.md#op-multisample) |
+| `glScaled` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glScalef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glScissor` | GL 1.0, GLES 2.0 | [Scissor and empty rectangles](ops-3d.md#op-scissor) |
+| `glSecondaryColor3b` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3bv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3d` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3dv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3f` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3fv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3i` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3iv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3s` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3sv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3ub` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3ubv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3ui` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3uiv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3us` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColor3usv` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSecondaryColorPointer` | GL 1.4 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glSelectBuffer` | GL 1.0 | [Selection/feedback modes](ops-legacy.md#op-selection) |
+| `glShadeModel` | GL 1.0 | [Fixed-function lighting and normals](ops-legacy.md#op-lighting) |
+| `glShaderBinary` | GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glShaderSource` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glStencilFunc` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glStencilFuncSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glStencilMask` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glStencilMaskSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glStencilOp` | GL 1.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glStencilOpSeparate` | GL 2.0, GLES 2.0 | [Stencil compare, mask and operations](ops-3d.md#op-stencil) |
+| `glTexCoord1d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord1sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord2sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoord4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glTexCoordPointer` | GL 1.1 | [State and capability queries](ops-legacy.md#op-state-query) |
+| `glTexEnvf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexEnvfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexEnvi` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexEnviv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGend` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGendv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGenf` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGenfv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGeni` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexGeniv` | GL 1.0 | [Fog and texture combiners](ops-legacy.md#op-fog) |
+| `glTexImage1D` | GL 1.0 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glTexImage2D` | GL 1.0, GLES 2.0 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glTexImage3D` | GL 1.2 | [Texture image allocation](ops-texture.md#op-texture-image) |
+| `glTexParameterf` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glTexParameterfv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glTexParameteri` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glTexParameteriv` | GL 1.0, GLES 2.0 | [Nearest and linear filtering](ops-texture.md#op-texture-filter) |
+| `glTexSubImage1D` | GL 1.1 | [Subimage and partial update](ops-texture.md#op-texture-update) |
+| `glTexSubImage2D` | GL 1.1, GLES 2.0 | [Subimage and partial update](ops-texture.md#op-texture-update) |
+| `glTexSubImage3D` | GL 1.2 | [Subimage and partial update](ops-texture.md#op-texture-update) |
+| `glTranslated` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glTranslatef` | GL 1.0 | [Matrix stacks and fixed transforms](ops-legacy.md#op-matrix-stack) |
+| `glUniform1f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform1fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform1i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform1iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform2f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform2fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform2i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform2iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform3f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform3fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform3i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform3iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform4f` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform4fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform4i` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniform4iv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix2fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix2x3fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix2x4fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix3fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix3x2fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix3x4fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix4fv` | GL 2.0, GLES 2.0 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix4x2fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUniformMatrix4x3fv` | GL 2.1 | [Uniforms and literal storage](ops-shader.md#op-uniforms) |
+| `glUnmapBuffer` | GL 1.5 | [Buffer-object allocation and ownership](ops-memory.md#op-bo) |
+| `glUseProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glValidateProgram` | GL 2.0, GLES 2.0 | [GLSL → NIR → native compiler](ops-shader.md#op-nir-lowering) |
+| `glVertex2d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex2sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex3sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4d` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4dv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4f` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4fv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4i` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4iv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4s` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertex4sv` | GL 1.0 | [Immediate-mode glBegin/glEnd](ops-legacy.md#op-immediate) |
+| `glVertexAttrib1d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib1dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib1f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib1fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib1s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib1sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib2sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib3sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nbv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Niv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nsv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nub` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nubv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nuiv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4Nusv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4bv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4d` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4dv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4f` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4fv` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4iv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4s` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4sv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4ubv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4uiv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttrib4usv` | GL 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexAttribPointer` | GL 2.0, GLES 2.0 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glVertexPointer` | GL 1.1 | [Vertex attributes and buffers](ops-3d.md#op-vertices) |
+| `glViewport` | GL 1.0, GLES 2.0 | [Viewport and coordinate mapping](ops-3d.md#op-viewport) |
+| `glWindowPos2d` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2dv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2f` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2fv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2i` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2iv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2s` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos2sv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3d` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3dv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3f` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3fv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3i` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3iv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3s` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |
+| `glWindowPos3sv` | GL 1.4 | [Pixel transfer and legacy draw/copy pixels](ops-legacy.md#op-pixel-transfer) |

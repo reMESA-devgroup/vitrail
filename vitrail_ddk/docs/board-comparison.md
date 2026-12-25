@@ -1,8 +1,15 @@
 # Board comparison: Inspiron Mini 12 and VAIO P
 
+<figure class="ddk-embed">
+<iframe loading="lazy" title="Interactive board comparison and removable module" src="assets/boards/index.html?embedded=1"></iframe>
+<figcaption>Interactive board comparison and removable module · <a href="assets/boards/index.html?embedded=1">Open standalone view</a></figcaption>
+</figure>
+
 [**Open the side-by-side interactive board maps**](assets/boards/index.html)
 
 The diagrams are newly drawn **approximate module-location maps**, not a traced PCB, a schematic or a battery pinout. Device revisions, optional cards and cable routing differ. The representative Sony models are the 2010 VPCP11 series (VPCP11S1E/115KG public specifications); the exact tester's submodel and board revision have not been independently established.
+
+The embedded drawing includes a separately selectable, original approximate main-PCB / removable processor-memory module illustration of the Mini 12. The zones derive from observed placement and official service information; the two major package identities, specific signal routing and connector contacts remain unverified. The Sony drawing is a logical/approximate map, not an exact schematic.
 
 ## Model-level contrast
 

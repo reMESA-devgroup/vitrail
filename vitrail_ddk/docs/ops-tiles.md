@@ -6,105 +6,130 @@ Tiling translates transformed geometry into references consumed later; it is a f
 
 A coherent backend applies backpressure before exceeding memory and retains resources across uncertain execution. Closing a batch should respect dependencies such as attachment changes, texture reads from previous outputs and blending ordering. A native job that reaches TA completion does not prove that later pixel work is done; the resource release predicate must be tied to its last actual access stage. See [tile pipeline](pipeline.md), [ISP/PBE](isp-pbe.md) and [kernel execution](kernel-execution.md). The register definitions and event names identify numerical fields, not an independently verified DPM recovery protocol.
 
-[Source reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/vertex-processing.html) · [Implementation and evidence](pipeline.md) · [Interactive hardware atlas](assets/hardware/index.html)
+[Primary domain reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/vertex-processing.html) · [Domain implementation background](pipeline.md) · [Evidence and source methodology](operation-methodology.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
-These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
-
+<a id="op-vdm"></a>
 ## VDM command stream
 **Operation ID:** `vdm` · **Units:** VDM → PDS → TA
 
-Own index/vertex data windows, primitive mode, control records and termination; exact VDM opcode grammar is a major DDK gap.
+The public semantic draw packet keeps projected vertices and indices separate from target-native VDM execution. Native VDM grammar must define primitive kind, index/vertex descriptors, task references and termination without using software structure IDs as opcodes.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Published source:** [vitrail-3D/beta-core/include/remesa/draw_packet.h · remesa_draw_packet](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/include/remesa/draw_packet.h).
 
-**Evidence / limits:** Typed software metadata established; hardware grammar partial.
+**Worked example:** Three U16 indices occupy six bytes; a software draw record contains additional counts and positions. Neither byte length says how many native VDM words are required.
 
-**Failure modes and oracle:** Invalid command length, wrong index count, no geometry. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Validate counts, spans and topology in the published host model; require independently authorized VDM encoding and physical linked output before submission.
 
+**Evidence scope:** Typed software metadata established; hardware grammar partial.
+
+<a id="op-ta"></a>
 ## Tile Accelerator
 **Operation ID:** `ta` · **Units:** TA → DPM → MMU
 
-Assign transformed primitives to relevant tiles; parameter lists and geometry must remain backed until the renderer consumes them.
+TA bins transformed geometry into intermediate screen regions. Bounding rectangles estimate potentially affected tiles but an actual tile list must represent valid primitive membership, state and resource bounds.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [pipeline.md](pipeline.md).
 
-**Evidence / limits:** General TBDR architecture; physical scene results.
+**Worked example:** In a hypothetical 32×32 grid, 1280×800 gives 40×25=1,000 tile positions; this illustrates the arithmetic only, not a measured SGX535 tile dimension.
 
-**Failure modes and oracle:** Empty lists, DPM exhaustion, wrong region. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Vary primitive extent and overlap at constant output area; compare full image and retained parameter resources. Tile dimension, list grammar and TA counters require specific evidence.
 
+**Evidence scope:** General TBDR architecture; physical scene results.
+
+<a id="op-parameter-buffer"></a>
 ## Parameter buffer & tile lists
 **Operation ID:** `parameter-buffer` · **Units:** TA → DPM → MMU → ISP
 
-Intermediate geometry and lists live in system memory; allocate and retire exact ranges, no reuse prior to completion.
+The parameter buffer retains intermediate geometry and tile references between the tiler and subsequent rendering work. Capacity cannot be estimated solely by framebuffer bytes because references increase with primitive coverage and scene organization.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [gpu-architecture.md](gpu-architecture.md).
 
-**Evidence / limits:** Vendor general architecture and bounded scene fixtures.
+**Worked example:** If a mathematical primitive overlaps four tiles, a conceptual tile list needs up to four references; actual SGX list entry size is unknown and must not be assumed.
 
-**Failure modes and oracle:** Overflow, stale tile pointer, memory pressure. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test increasing geometry and tile intersections under a fixed target, distinguish explicit pressure refusal from issued errors, and retain intermediate BOs until qualified final retirement.
 
+**Evidence scope:** Vendor general architecture and bounded scene fixtures.
+
+<a id="op-isp"></a>
 ## Image Synthesis Processor
 **Operation ID:** `isp` · **Units:** ISP → TA → USSE
 
-Consume tile primitive lists, determine covered/visible fragments and depth/stencil behavior before shading where legal.
+The ISP functional stage determines coverage and visibility with depth/stencil state before eligible fragment shading. Alpha discard and blending impose dependencies; public architectural responsibilities do not determine exact hardware register fields.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** General vendor architecture; partial hardware fields.
+**Worked example:** For projected triangle A=(0,0),B=(4,0),C=(0,4), sample P=(1,1) gives positive edge values 4,8,4. Shared-edge equality needs the agreed rule.
 
-**Failure modes and oracle:** No depth write, wrong coverage, invalid state. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use overlapping depth, scissor, stencil and discard separately; compare sample locations, both packed aspects and exterior guards after actual completion.
 
+**Evidence scope:** General vendor architecture; partial hardware fields.
+
+<a id="op-pbe"></a>
 ## Pixel Back End
 **Operation ID:** `pbe` · **Units:** PBE → MMU → FENCE
 
-Write qualified color/depth output into target layout; preserve untouched channels and exterior, then signal completion by paired contract.
+The pixel backend stores logical shader results into an attachment representation. Destination format, stride, offset, store direction and masks must correspond to the actual mapping; native PBE words remain a separate unknown grammar.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [isp-pbe.md](isp-pbe.md).
 
-**Evidence / limits:** FIRE #3 and many scoped physical tests.
+**Worked example:** A 64×64 BGRA8 target with 320-byte pitch reaches byte 63×320+256=20,416 exclusive, not 16,384. Logical red must land in its defined byte.
 
-**Failure modes and oracle:** Wrong pitch, swizzle, alpha, stale buffer. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Compare color/alpha, padding and packed depth/stencil across target formats; retirement with unexpected bytes is failure, not PBE qualification.
 
+**Evidence scope:** FIRE #3 and many scoped physical tests.
+
+<a id="op-dpm"></a>
 ## Dynamic parameter memory
 **Operation ID:** `dpm` · **Units:** DPM → TA → MMU
 
-Account bounded intermediate pages and scene occupancy. Backpressure prevents exhausted parameter storage; live telemetry is not established in current driver.
+Dynamic parameter resources need accounted capacity and lifetimes across TA/render stages. Historical large full-buffer clearing was costly; reuse requires proven ownership, no stale visibility and final retirement. Exact DPM silicon telemetry is unresolved.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [performance-and-errata.md](performance-and-errata.md).
 
-**Evidence / limits:** Typed software metadata; silicon field/telemetry gap.
+**Worked example:** Two 32 MiB buffers total 67,108,864 bytes; clearing both four times/s would write 256 MiB/s before cache/bus overhead.
 
-**Failure modes and oracle:** Out-of-memory, timeout, lost ownership. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Record actual allocations, high-water marks and clear time under matched physical workloads; test memory exhaustion, cross-client isolation and ambiguity without raising an arbitrary cap.
 
+**Evidence scope:** Typed software metadata; silicon field/telemetry gap.
+
+<a id="op-scene"></a>
 ## Scene construction and termination
 **Operation ID:** `scene` · **Units:** VDM → TA → ISP → PBE → DRM
 
-Construct typed roles and command metadata; include owner/generation, target extents, shader records, state and exactly validated ranges.
+Typed scene preparation resolves metadata into owned resources under kernel validation. Keep software roles, exact spans, admitted operation profile and stage lifetime together; metadata length is not native hardware list termination.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Published source:** [vitrail-krn/review/remesa_gem_scene_packet.inc](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-krn/review/remesa_gem_scene_packet.inc).
 
-**Evidence / limits:** R140 software grammar; physical scene profiles.
+**Worked example:** Historical software compact metadata size 144+24U+32W bytes; U=2 and W=1 gives 224 bytes, not proof of a 224-byte VDM stream.
 
-**Failure modes and oracle:** Malformed record, not-issued, stalls, reset. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Validate unknown schema, missing binding, wrong owner and invalid ranges before issue; compare exact pixels and matched completion for the admitted scene profile.
 
+**Evidence scope:** R140 software grammar; physical scene profiles.
+
+<a id="op-register-map"></a>
 ## Register access discipline
 **Operation ID:** `register-map` · **Units:** DRM → MMU → TA → ISP
 
-Distinguish MMIO addresses from ioctl offsets. Record revision, width, mask, reset value if known, access and provenance. Never guess writes.
+The event decoder interprets public status field snapshots in software without touching hardware. Keep register-space offset, field identity and read/write safety separate; raw events cannot authorize an arbitrary live access.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Published source:** [vitrail-3D/beta-core/regs/vitrail_sgx535_event_fields.h · vitrail_sgx535_decode_events](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/regs/vitrail_sgx535_event_fields.h).
 
-**Evidence / limits:** Read-only identity and partial public definitions.
+**Worked example:** A 32 KiB aligned MMIO window has 8,192 numerical 32-bit locations, not necessarily 8,192 implemented or safe-to-read registers.
 
-**Failure modes and oracle:** Chipset hang; invalid register access. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Run test_event_fields.c and published-header comparison; any physical observed register access must occur through the known owner and separately qualified contract.
 
+**Evidence scope:** Read-only identity and partial public definitions.
+
+<a id="op-init"></a>
 ## Initialization and context reset
 **Operation ID:** `init` · **Units:** DRM → MMU → DPM → TA → ISP
 
-Establish single PCI owner, clocks, memory mappings, validated engine configuration, then permit bounded work. Unknown sequence fields remain unresolved.
+The device owner establishes power, mappings, queues and safe interrupt state before admitting work; exact hardware boot order is target-dependent. A valid PCI identity alone does not prove a working SGX execution backend.
 
-**Implementation anchor:** Typed draw/scene and kernel: vitrail_ta_scene.c, vitrail_ta_index.c, vitrail_render_pass.c, remesa_scene_service.c, remesa_scene_backend_abi.c. The source maps do not establish all hardware opcodes.
+**Architecture reference:** [bringup-manual.md](bringup-manual.md).
 
-**Evidence / limits:** Qualified control paths only.
+**Worked example:** A new context generation after a recovery boot must not accept a completion receipt from its predecessor even if the same numerical object IDs are reused.
 
-**Failure modes and oracle:** Black screen, global halt, loss of DMA ownership. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Verify exact target identity and known-good reference rendering after initialization/resume; refuse unsupported revisions, preserving original boot recovery and separate video ownership.
+
+**Evidence scope:** Qualified control paths only.

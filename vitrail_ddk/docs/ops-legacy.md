@@ -6,136 +6,164 @@ Legacy desktop GL includes fixed-function state and older vertex submission styl
 
 Application startup and gameplay are different workloads. A menu may exercise repeated texture/filter and blending patterns while world rendering adds transforms, depth testing and large mesh updates. A simple window or triad of colored vertices entering the native path is useful evidence but cannot establish an entire game's compatibility or performance. Keep the actual application path, native submission and final visible output records distinct.
 
-[Source reference](https://registry.khronos.org/OpenGL-Refpages/) · [Implementation and evidence](ddk.md) · [Interactive hardware atlas](assets/hardware/index.html)
+[Primary domain reference](https://registry.khronos.org/OpenGL-Refpages/) · [Domain implementation background](ddk.md) · [Evidence and source methodology](operation-methodology.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
-These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
-
+<a id="op-matrix-stack"></a>
 ## Matrix stacks and fixed transforms
 **Operation ID:** `matrix-stack` · **Units:** API → NIR → USSE
 
-Maintain modelview/projection/texture stacks and matrix state. Mesa may translate fixed-function vertex behavior into shaders; this is architectural, not proof of all legacy variants.
+Legacy OpenGL matrix modes and push/pop state produce fixed-function transforms that a modern state tracker can lower to a programmable vertex stage. Multiplication order and distinct stacks must survive state capture.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** Desktop GL 2.1 requirement; complete Vitrail GL compatibility unqualified.
+**Worked example:** For column-vector transform convention, translate x by 2 after scale x by 3 maps x=1 to 5; reversing operations yields 9.
 
-**Failure modes and oracle:** Stack underflow/overflow, wrong matrix order. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Use nested push/pop of different matrix modes and compare transformed geometry, then test stack overflow/underflow as API errors.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glFrustum`, `glLoadIdentity`, `glLoadMatrixd`, `glLoadMatrixf`, `glMatrixMode`, `glMultMatrixd`, `glMultMatrixf`, `glOrtho`, `glPopMatrix`, `glPushMatrix`, `glRotated`, `glRotatef`, `glScaled`, `glScalef`, `glTranslated`, `glTranslatef`. See [complete API index](api-reference.md).
+**Evidence scope:** Desktop GL 2.1 requirement; complete Vitrail GL compatibility unqualified.
 
+**Related API entries:** `glFrustum`, `glLoadIdentity`, `glLoadMatrixd`, `glLoadMatrixf`, `glMatrixMode`, `glMultMatrixd`, `glMultMatrixf`, `glOrtho`, `glPopMatrix`, `glPushMatrix`, `glRotated`, `glRotatef`, `glScaled`, `glScalef`, `glTranslated`, `glTranslatef`. See the [core API index](api-reference.md).
+
+<a id="op-immediate"></a>
 ## Immediate-mode glBegin/glEnd
 **Operation ID:** `immediate` · **Units:** API → VDM → USSE
 
-Assemble per-vertex current attributes at each emitted vertex, enforce legal calls in Begin/End, batch to the equivalent topology; preserve ordering and current state.
+The current legacy vertex attributes are latched for each glVertex call inside a legal primitive submission. A frontend must batch the resulting ordered vertices through a checked native route without losing attribute changes.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** API requirement; no complete legacy conformance.
+**Worked example:** Three calls with red, green and blue current color before each vertex should assemble one triangle with three distinct per-vertex colors.
 
-**Failure modes and oracle:** Invalid operation, wrong attributes, incompatible topology. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test legal begin/end, attribute mutation between vertices, incomplete primitive and errors for illegal state change; compare interpolation rather than mere menu startup.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glArrayElement`, `glBegin`, `glColor3b`, `glColor3bv`, `glColor3d`, `glColor3dv`, `glColor3f`, `glColor3fv`, `glColor3i`, `glColor3iv`, `glColor3s`, `glColor3sv`, `glColor3ub`, `glColor3ubv`, `glColor3ui`, `glColor3uiv`, `glColor3us`, `glColor3usv`, `glColor4b`, `glColor4bv`, `glColor4d`, `glColor4dv`, `glColor4f`, `glColor4fv`, `glColor4i`, `glColor4iv`, `glColor4s`, `glColor4sv`, `glColor4ub`, `glColor4ubv`, `glColor4ui`, `glColor4uiv`, `glColor4us`, `glColor4usv`, `glEdgeFlag`, `glEdgeFlagPointer`, `glEdgeFlagv`, `glEnd`, `glIndexd`, `glIndexdv`, `glIndexf`, `glIndexfv`, `glIndexs`, `glIndexsv`, `glNormal3b`, `glNormal3bv`, `glNormal3d`, `glNormal3dv`, `glNormal3f`, `glNormal3fv`, `glNormal3i`, `glNormal3iv`, `glNormal3s`, `glNormal3sv`, `glTexCoord1d`, `glTexCoord1dv`, `glTexCoord1f`, `glTexCoord1fv`, `glTexCoord1i`, `glTexCoord1iv`, `glTexCoord1s`, `glTexCoord1sv`, `glTexCoord2d`, `glTexCoord2dv`, `glTexCoord2f`, `glTexCoord2fv`, `glTexCoord2i`, `glTexCoord2iv`, `glTexCoord2s`, `glTexCoord2sv`, `glTexCoord3d`, `glTexCoord3dv`, `glTexCoord3f`, `glTexCoord3fv`, `glTexCoord3i`, `glTexCoord3iv`, `glTexCoord3s`, `glTexCoord3sv`, `glTexCoord4d`, `glTexCoord4dv`, `glTexCoord4f`, `glTexCoord4fv`, `glTexCoord4i`, `glTexCoord4iv`, `glTexCoord4s`, `glTexCoord4sv`, `glVertex2d`, `glVertex2dv`, `glVertex2f`, `glVertex2fv`, `glVertex2i`, `glVertex2iv`, `glVertex2s`, `glVertex2sv`, `glVertex3d`, `glVertex3dv`, `glVertex3f`, `glVertex3fv`, `glVertex3i`, `glVertex3iv`, `glVertex3s`, `glVertex3sv`, `glVertex4d`, `glVertex4dv`, `glVertex4f`, `glVertex4fv`, `glVertex4i`, `glVertex4iv`, `glVertex4s`, `glVertex4sv`. See [complete API index](api-reference.md).
+**Evidence scope:** API requirement; no complete legacy conformance.
 
+**Related API entries:** `glArrayElement`, `glBegin`, `glColor3b`, `glColor3bv`, `glColor3d`, `glColor3dv`, `glColor3f`, `glColor3fv`, `glColor3i`, `glColor3iv`, `glColor3s`, `glColor3sv`, `glColor3ub`, `glColor3ubv`, `glColor3ui`, `glColor3uiv`, `glColor3us`, `glColor3usv`, `glColor4b`, `glColor4bv`, `glColor4d`, `glColor4dv`, `glColor4f`, `glColor4fv`, `glColor4i`, `glColor4iv`, `glColor4s`, `glColor4sv`, `glColor4ub`, `glColor4ubv`, `glColor4ui`, `glColor4uiv`, `glColor4us`, `glColor4usv`, `glEdgeFlag`, `glEdgeFlagPointer`, `glEdgeFlagv`, `glEnd`, `glIndexd`, `glIndexdv`, `glIndexf`, `glIndexfv`, `glIndexs`, `glIndexsv`, `glNormal3b`, `glNormal3bv`, `glNormal3d`, `glNormal3dv`, `glNormal3f`, `glNormal3fv`, `glNormal3i`, `glNormal3iv`, `glNormal3s`, `glNormal3sv`, `glTexCoord1d`, `glTexCoord1dv`, `glTexCoord1f`, `glTexCoord1fv`, `glTexCoord1i`, `glTexCoord1iv`, `glTexCoord1s`, `glTexCoord1sv`, `glTexCoord2d`, `glTexCoord2dv`, `glTexCoord2f`, `glTexCoord2fv`, `glTexCoord2i`, `glTexCoord2iv`, `glTexCoord2s`, `glTexCoord2sv`, `glTexCoord3d`, `glTexCoord3dv`, `glTexCoord3f`, `glTexCoord3fv`, `glTexCoord3i`, `glTexCoord3iv`, `glTexCoord3s`, `glTexCoord3sv`, `glTexCoord4d`, `glTexCoord4dv`, `glTexCoord4f`, `glTexCoord4fv`, `glTexCoord4i`, `glTexCoord4iv`, `glTexCoord4s`, `glTexCoord4sv`, `glVertex2d`, `glVertex2dv`, `glVertex2f`, `glVertex2fv`, `glVertex2i`, `glVertex2iv`, `glVertex2s`, `glVertex2sv`, `glVertex3d`, `glVertex3dv`, `glVertex3f`, `glVertex3fv`, `glVertex3i`, `glVertex3iv`, `glVertex3s`, `glVertex3sv`, `glVertex4d`, `glVertex4dv`, `glVertex4f`, `glVertex4fv`, `glVertex4i`, `glVertex4iv`, `glVertex4s`, `glVertex4sv`. See the [core API index](api-reference.md).
+
+<a id="op-lighting"></a>
 ## Fixed-function lighting and normals
 **Operation ID:** `lighting` · **Units:** API → NIR → USSE
 
-Evaluate light/material, transforms and normal normalization through compatible generated VS behavior. Fixed-function support is an API semantic obligation, not an SGX fixed-function unit claim.
+The published classifier recognizes selected white-Lambert-style shader semantics, not all legacy lighting. Generated shader state needs transformed normals, material/light terms and correct attenuation/normalization where required.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Published source:** [vitrail-3D/vitrail_shader_ir.h · remesa_shader_ir_white_lambert](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/vitrail_shader_ir.h).
 
-**Evidence / limits:** Unqualified full compatibility.
+**Worked example:** For unit normal n=(0,0,1) and light direction l=(0,0,1), diffuse max(dot(n,l),0)=1; l=(1,0,0) gives 0.
 
-**Failure modes and oracle:** Wrong spaces, two-sided lighting, unsupported modes. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test orientation and nonuniform scaling of modelview normals with different materials/lights; qualify generated shader route and exact native output independently.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glColorMaterial`, `glLightModelf`, `glLightModelfv`, `glLightModeli`, `glLightModeliv`, `glLightf`, `glLightfv`, `glLighti`, `glLightiv`, `glMaterialf`, `glMaterialfv`, `glMateriali`, `glMaterialiv`, `glNormalPointer`, `glShadeModel`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified full compatibility.
 
+**Related API entries:** `glColorMaterial`, `glLightModelf`, `glLightModelfv`, `glLightModeli`, `glLightModeliv`, `glLightf`, `glLightfv`, `glLighti`, `glLightiv`, `glMaterialf`, `glMaterialfv`, `glMateriali`, `glMaterialiv`, `glNormalPointer`, `glShadeModel`. See the [core API index](api-reference.md).
+
+<a id="op-fog"></a>
 ## Fog and texture combiners
 **Operation ID:** `fog` · **Units:** API → NIR → USSE → TEX
 
-Translate fixed-function fog factor, texture environment combine and constants to equivalent fragment shader; preserve precision and ordering.
+Fixed-function fog and texture combiners translate legacy state into fragment-semantic operations. Fog factor and texture environment order are distinct; a single color shader cannot establish complete compatibility.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** Desktop compatibility requirement, bounded 3D not full support.
+**Worked example:** For linear fog start=0,end=10,distance=2, ideal factor is 0.8; mixing red object with blue fog gives (0.8,0,0.2) before target conversion.
 
-**Failure modes and oracle:** Wrong blend, fog coordinate, combiner scale. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Vary distance, modes and texture-combiner inputs with nonconstant colors; compare generated IR behavior and actual pixels, preserve alpha according to API.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glFogCoordPointer`, `glFogCoordd`, `glFogCoorddv`, `glFogCoordf`, `glFogCoordfv`, `glFogf`, `glFogfv`, `glFogi`, `glFogiv`, `glTexEnvf`, `glTexEnvfv`, `glTexEnvi`, `glTexEnviv`, `glTexGend`, `glTexGendv`, `glTexGenf`, `glTexGenfv`, `glTexGeni`, `glTexGeniv`. See [complete API index](api-reference.md).
+**Evidence scope:** Desktop compatibility requirement, bounded 3D not full support.
 
+**Related API entries:** `glFogCoordPointer`, `glFogCoordd`, `glFogCoorddv`, `glFogCoordf`, `glFogCoordfv`, `glFogf`, `glFogfv`, `glFogi`, `glFogiv`, `glTexEnvf`, `glTexEnvfv`, `glTexEnvi`, `glTexEnviv`, `glTexGend`, `glTexGendv`, `glTexGenf`, `glTexGenfv`, `glTexGeni`, `glTexGeniv`. See the [core API index](api-reference.md).
+
+<a id="op-pixel-transfer"></a>
 ## Pixel transfer and legacy draw/copy pixels
 **Operation ID:** `pixel-transfer` · **Units:** API → 2D → MMU → PBE
 
-Honor pack/unpack, raster position, pixel transfer maps, alignment and clipping. A raw 2D copy does not automatically implement pixel-transfer semantics.
+Legacy pixel transfer manipulates CPU-visible image data, pack/unpack layout, raster position and transforms; a native linear blit is only one possible backend. Format conversions and masks require independent semantics.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [memory-formats.md](memory-formats.md).
 
-**Evidence / limits:** Unqualified full compatibility.
+**Worked example:** Five RGB8 pixels occupy 15 logical bytes; default alignment 4 may produce stride 16. Copying 16 as logical content would overwrite the next row's interpretation.
 
-**Failure modes and oracle:** Wrong pixel zoom, conversion, readback. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Exercise odd widths, pixel-store settings and nonzero raster positions; check read/copy/draw paths separately with untouched padding sentinels.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glBitmap`, `glCopyPixels`, `glDrawPixels`, `glPixelMapfv`, `glPixelMapuiv`, `glPixelMapusv`, `glPixelStoref`, `glPixelStorei`, `glPixelTransferf`, `glPixelTransferi`, `glPixelZoom`, `glRasterPos2d`, `glRasterPos2dv`, `glRasterPos2f`, `glRasterPos2fv`, `glRasterPos2i`, `glRasterPos2iv`, `glRasterPos2s`, `glRasterPos2sv`, `glRasterPos3d`, `glRasterPos3dv`, `glRasterPos3f`, `glRasterPos3fv`, `glRasterPos3i`, `glRasterPos3iv`, `glRasterPos3s`, `glRasterPos3sv`, `glRasterPos4d`, `glRasterPos4dv`, `glRasterPos4f`, `glRasterPos4fv`, `glRasterPos4i`, `glRasterPos4iv`, `glRasterPos4s`, `glRasterPos4sv`, `glWindowPos2d`, `glWindowPos2dv`, `glWindowPos2f`, `glWindowPos2fv`, `glWindowPos2i`, `glWindowPos2iv`, `glWindowPos2s`, `glWindowPos2sv`, `glWindowPos3d`, `glWindowPos3dv`, `glWindowPos3f`, `glWindowPos3fv`, `glWindowPos3i`, `glWindowPos3iv`, `glWindowPos3s`, `glWindowPos3sv`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified full compatibility.
 
+**Related API entries:** `glBitmap`, `glCopyPixels`, `glDrawPixels`, `glPixelMapfv`, `glPixelMapuiv`, `glPixelMapusv`, `glPixelStoref`, `glPixelStorei`, `glPixelTransferf`, `glPixelTransferi`, `glPixelZoom`, `glRasterPos2d`, `glRasterPos2dv`, `glRasterPos2f`, `glRasterPos2fv`, `glRasterPos2i`, `glRasterPos2iv`, `glRasterPos2s`, `glRasterPos2sv`, `glRasterPos3d`, `glRasterPos3dv`, `glRasterPos3f`, `glRasterPos3fv`, `glRasterPos3i`, `glRasterPos3iv`, `glRasterPos3s`, `glRasterPos3sv`, `glRasterPos4d`, `glRasterPos4dv`, `glRasterPos4f`, `glRasterPos4fv`, `glRasterPos4i`, `glRasterPos4iv`, `glRasterPos4s`, `glRasterPos4sv`, `glWindowPos2d`, `glWindowPos2dv`, `glWindowPos2f`, `glWindowPos2fv`, `glWindowPos2i`, `glWindowPos2iv`, `glWindowPos2s`, `glWindowPos2sv`, `glWindowPos3d`, `glWindowPos3dv`, `glWindowPos3f`, `glWindowPos3fv`, `glWindowPos3i`, `glWindowPos3iv`, `glWindowPos3s`, `glWindowPos3sv`. See the [core API index](api-reference.md).
+
+<a id="op-display-list"></a>
 ## Display lists
 **Operation ID:** `display-list` · **Units:** API → CPU → DRM
 
-Capture legal commands/parameters, respect compile modes and execute ordering, object retention and nested calls; no claim GPU-resident list acceleration.
+Display lists store compilable command sequences with API-defined recording/execution behavior. They are not SGX native command buffers and require correct replay of relevant state and object references.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** Unqualified full compatibility.
+**Worked example:** A list that records two draws, executed twice, produces four semantic draw calls; actual batching may differ, but displayed result and state must match.
 
-**Failure modes and oracle:** Stale state, illegal recursion, broken lifetime. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test COMPILE versus COMPILE_AND_EXECUTE, nested lists and state updates before replay, then compare actual native execution under supported operations.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glCallList`, `glCallLists`, `glDeleteLists`, `glEndList`, `glGenLists`, `glIsList`, `glListBase`, `glNewList`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified full compatibility.
 
+**Related API entries:** `glCallList`, `glCallLists`, `glDeleteLists`, `glEndList`, `glGenLists`, `glIsList`, `glListBase`, `glNewList`. See the [core API index](api-reference.md).
+
+<a id="op-evaluator"></a>
 ## Evaluators and legacy geometry generation
 **Operation ID:** `evaluator` · **Units:** API → CPU → VDM → TA
 
-Generate API-defined polynomial coordinates and attributes before native geometry stage. Explicitly distinguish host semantic processing from CPU rasterization.
+Evaluators generate geometry/attributes from parametric control data and basis functions. They require frontend computation and correct primitive assembly; a generic native triangle path does not qualify every evaluator mode.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** Unqualified compatibility.
+**Worked example:** A linear one-dimensional Bézier curve with P0=0,P1=8 evaluates at t=0.25 to (1-t)P0+tP1=2.
 
-**Failure modes and oracle:** Wrong control point/stride, grid evaluation. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test endpoints, interior parameter values and grid orientation against independent analytic geometry, then compare native rasterization of the defined result.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glEvalCoord1d`, `glEvalCoord1dv`, `glEvalCoord1f`, `glEvalCoord1fv`, `glEvalCoord2d`, `glEvalCoord2dv`, `glEvalCoord2f`, `glEvalCoord2fv`, `glEvalMesh1`, `glEvalMesh2`, `glEvalPoint1`, `glEvalPoint2`, `glMap1d`, `glMap1f`, `glMap2d`, `glMap2f`, `glMapGrid1d`, `glMapGrid1f`, `glMapGrid2d`, `glMapGrid2f`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified compatibility.
 
+**Related API entries:** `glEvalCoord1d`, `glEvalCoord1dv`, `glEvalCoord1f`, `glEvalCoord1fv`, `glEvalCoord2d`, `glEvalCoord2dv`, `glEvalCoord2f`, `glEvalCoord2fv`, `glEvalMesh1`, `glEvalMesh2`, `glEvalPoint1`, `glEvalPoint2`, `glMap1d`, `glMap1f`, `glMap2d`, `glMap2f`, `glMapGrid1d`, `glMapGrid1f`, `glMapGrid2d`, `glMapGrid2f`. See the [core API index](api-reference.md).
+
+<a id="op-selection"></a>
 ## Selection/feedback modes
 **Operation ID:** `selection` · **Units:** API → CPU → TA → ISP
 
-Return API-defined hit/feedback records with proper name stack, buffer limits and viewport; ordinary rendered pixels do not prove selection mode.
+Legacy selection/feedback records names or transformed primitive data into API-visible buffers rather than assuming normal color rendering. Buffer capacity, name stack and return status require exact API semantics.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [ops-legacy.md](ops-legacy.md).
 
-**Evidence / limits:** Unqualified.
+**Worked example:** A selection buffer of four 32-bit words holds 16 bytes; an output record whose required words exceed remaining capacity must not overrun it.
 
-**Failure modes and oracle:** Overflow, wrong hits, missing tokens. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Exercise isolated and multiple hits, zero hits, changing name stacks and undersized output buffers. No completed selection/feedback backend is claimed.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glFeedbackBuffer`, `glInitNames`, `glLoadName`, `glPassThrough`, `glPopName`, `glPushName`, `glRenderMode`, `glSelectBuffer`. See [complete API index](api-reference.md).
+**Evidence scope:** Unqualified.
 
+**Related API entries:** `glFeedbackBuffer`, `glInitNames`, `glLoadName`, `glPassThrough`, `glPopName`, `glPushName`, `glRenderMode`, `glSelectBuffer`. See the [core API index](api-reference.md).
+
+<a id="op-state-query"></a>
 ## State and capability queries
 **Operation ID:** `state-query` · **Units:** API → DRM
 
-Return actual context state and only qualified capabilities; API query can be host-side and is not evidence of a native GPU draw.
+State queries report API-visible implementation values. Distinguish core-required minimum, current selected route, actual exposed context and theoretical hardware capability. Numeric values alone are not feature correctness.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Architecture reference:** [conformance.md](conformance.md).
 
-**Evidence / limits:** Observed scoped caps; no general conformance.
+**Worked example:** For the historical WebGL scope the observed vertex attributes=9, FS uniforms=16 and vertex texture units=0; these recorded values do not establish a newer runtime or full API conformance.
 
-**Failure modes and oracle:** Inflated limits, incorrect enums, false vendor capability. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Query exact context/version/profile, compare limits to actual admitted operations and run representative boundary workloads; never inflate exposed caps ahead of evidence.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glAccum`, `glAreTexturesResident`, `glColorPointer`, `glDisable`, `glDrawBuffer`, `glDrawBuffers`, `glEnable`, `glGetBooleanv`, `glGetBufferParameteriv`, `glGetClipPlane`, `glGetCompressedTexImage`, `glGetDoublev`, `glGetError`, `glGetFloatv`, `glGetFramebufferAttachmentParameteriv`, `glGetIntegerv`, `glGetLightfv`, `glGetLightiv`, `glGetMapdv`, `glGetMapfv`, `glGetMapiv`, `glGetMaterialfv`, `glGetMaterialiv`, `glGetPixelMapfv`, `glGetPixelMapuiv`, `glGetPixelMapusv`, `glGetPointerv`, `glGetPolygonStipple`, `glGetRenderbufferParameteriv`, `glGetString`, `glGetTexEnvfv`, `glGetTexEnviv`, `glGetTexGendv`, `glGetTexGenfv`, `glGetTexGeniv`, `glGetTexLevelParameterfv`, `glGetTexLevelParameteriv`, `glGetVertexAttribPointerv`, `glGetVertexAttribdv`, `glGetVertexAttribfv`, `glGetVertexAttribiv`, `glHint`, `glIndexMask`, `glIndexPointer`, `glIndexi`, `glIndexiv`, `glIndexub`, `glIndexubv`, `glIsBuffer`, `glIsEnabled`, `glIsProgram`, `glIsShader`, `glIsTexture`, `glLoadTransposeMatrixd`, `glLoadTransposeMatrixf`, `glLogicOp`, `glMultTransposeMatrixd`, `glMultTransposeMatrixf`, `glPolygonMode`, `glPolygonStipple`, `glPopAttrib`, `glPopClientAttrib`, `glPushAttrib`, `glPushClientAttrib`, `glReadBuffer`, `glRectd`, `glRectdv`, `glRectf`, `glRectfv`, `glRecti`, `glRectiv`, `glRects`, `glRectsv`, `glSecondaryColor3b`, `glSecondaryColor3bv`, `glSecondaryColor3d`, `glSecondaryColor3dv`, `glSecondaryColor3f`, `glSecondaryColor3fv`, `glSecondaryColor3i`, `glSecondaryColor3iv`, `glSecondaryColor3s`, `glSecondaryColor3sv`, `glSecondaryColor3ub`, `glSecondaryColor3ubv`, `glSecondaryColor3ui`, `glSecondaryColor3uiv`, `glSecondaryColor3us`, `glSecondaryColor3usv`, `glSecondaryColorPointer`, `glTexCoordPointer`. See [complete API index](api-reference.md).
+**Evidence scope:** Observed scoped caps; no general conformance.
 
+**Related API entries:** `glAccum`, `glAreTexturesResident`, `glColorPointer`, `glDisable`, `glDrawBuffer`, `glDrawBuffers`, `glEnable`, `glGetBooleanv`, `glGetBufferParameteriv`, `glGetClipPlane`, `glGetCompressedTexImage`, `glGetDoublev`, `glGetError`, `glGetFloatv`, `glGetFramebufferAttachmentParameteriv`, `glGetIntegerv`, `glGetLightfv`, `glGetLightiv`, `glGetMapdv`, `glGetMapfv`, `glGetMapiv`, `glGetMaterialfv`, `glGetMaterialiv`, `glGetPixelMapfv`, `glGetPixelMapuiv`, `glGetPixelMapusv`, `glGetPointerv`, `glGetPolygonStipple`, `glGetRenderbufferParameteriv`, `glGetString`, `glGetTexEnvfv`, `glGetTexEnviv`, `glGetTexGendv`, `glGetTexGenfv`, `glGetTexGeniv`, `glGetTexLevelParameterfv`, `glGetTexLevelParameteriv`, `glGetVertexAttribPointerv`, `glGetVertexAttribdv`, `glGetVertexAttribfv`, `glGetVertexAttribiv`, `glHint`, `glIndexMask`, `glIndexPointer`, `glIndexi`, `glIndexiv`, `glIndexub`, `glIndexubv`, `glIsBuffer`, `glIsEnabled`, `glIsProgram`, `glIsShader`, `glIsTexture`, `glLoadTransposeMatrixd`, `glLoadTransposeMatrixf`, `glLogicOp`, `glMultTransposeMatrixd`, `glMultTransposeMatrixf`, `glPolygonMode`, `glPolygonStipple`, `glPopAttrib`, `glPopClientAttrib`, `glPushAttrib`, `glPushClientAttrib`, `glReadBuffer`, `glRectd`, `glRectdv`, `glRectf`, `glRectfv`, `glRecti`, `glRectiv`, `glRects`, `glRectsv`, `glSecondaryColor3b`, `glSecondaryColor3bv`, `glSecondaryColor3d`, `glSecondaryColor3dv`, `glSecondaryColor3f`, `glSecondaryColor3fv`, `glSecondaryColor3i`, `glSecondaryColor3iv`, `glSecondaryColor3s`, `glSecondaryColor3sv`, `glSecondaryColor3ub`, `glSecondaryColor3ubv`, `glSecondaryColor3ui`, `glSecondaryColor3uiv`, `glSecondaryColor3us`, `glSecondaryColor3usv`, `glSecondaryColorPointer`, `glTexCoordPointer`. See the [core API index](api-reference.md).
+
+<a id="op-objects"></a>
 ## Object names, lifecycle and state binding
 **Operation ID:** `objects` · **Units:** API → MMU → DRM
 
-Track object creation, bindings, refcounts, deletion and when in-flight storage remains live. Deleted GL name is not immediate memory release.
+API object names, bindings and actual reference lifetime differ. Deleting an application name does not allow freeing backing still retained by a submitted operation. File-scoped context and resource model validate live ownership.
 
-**Implementation anchor:** Mesa compatibility state tracker and core GL frontend; conversion into programmable Gallium work is a general design route, not proof of exact Vitrail behavior.
+**Published source:** [vitrail-3D/beta-core/include/remesa/resource.h · remesa_resource_unmap](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/beta-core/include/remesa/resource.h).
 
-**Evidence / limits:** General API and typed resource contracts.
+**Worked example:** Deleting texture name 5 while a draw retains its backing must not free that backing; a newly assigned name 5 may refer to a different generation.
 
-**Failure modes and oracle:** Use-after-free, wrong binding, stale name. Save inputs, compare exact expected results and unchanged guard regions, identify the first rejecting stage, and require the paired completion before marking this operation native.
+**Verification strategy:** Test create/bind/delete/reuse with delayed writer and consumer retirement; published host resource lifecycle refusal is separate from complete core GL object semantics.
 
-**Related core API entries (semantic grouping, not observed call graph):** `glBindBuffer`, `glBindTexture`, `glDeleteBuffers`, `glDeleteProgram`, `glDeleteShader`, `glDeleteTextures`, `glGenBuffers`, `glGenTextures`, `glPrioritizeTextures`. See [complete API index](api-reference.md).
+**Evidence scope:** General API and typed resource contracts.
+
+**Related API entries:** `glBindBuffer`, `glBindTexture`, `glDeleteBuffers`, `glDeleteProgram`, `glDeleteShader`, `glDeleteTextures`, `glGenBuffers`, `glGenTextures`, `glPrioritizeTextures`. See the [core API index](api-reference.md).
