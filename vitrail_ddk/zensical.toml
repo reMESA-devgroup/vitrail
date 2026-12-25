@@ -1,0 +1,62 @@
+[project]
+site_name = "reMESA Nightly | Vitrail DDK"
+site_description = "Experimental PowerVR SGX535 driver documentation"
+repo_url = "https://github.com/reMESA-devgroup/vitrail"
+docs_dir = "docs"
+site_dir = "dist"
+nav = [
+  { "Home" = "index.md" },
+  { "Hardware operations atlas" = "atlas.md" },
+  { "3D operations" = "ops-3d.md" },
+  { "Draw pipeline" = "draw.md" },
+  { "Texture operations" = "ops-texture.md" },
+  { "Shader and dispatch operations" = "ops-shader.md" },
+  { "Tile and engine operations" = "ops-tiles.md" },
+  { "Memory and synchronization" = "ops-memory.md" },
+  { "2D operations and display" = "ops-2d.md" },
+  { "MSVDX operations" = "ops-video.md" },
+  { "Platform and lifecycle" = "ops-platform.md" },
+  { "Desktop GL compatibility" = "ops-legacy.md" },
+  { "Core API function index" = "api-reference.md" },
+  { "Poulsbo platform / motherboard" = "platform-poulsbo.md" },
+  { "Mini 12 vs VAIO P boards & battery" = "board-comparison.md" },
+  { "Inside the GPU" = "gpu-architecture.md" },
+  { "Anatomy of a polygon" = "polygon-walkthrough.md" },
+  { "GPU experiments" = "gpu-experiments.md" },
+  { "Visual engineering flows" = "flows.md" },
+  { "Rendering flows" = "flows-render.md" },
+  { "Memory flows" = "flows-memory.md" },
+  { "Presentation flows" = "flows-presentation.md" },
+  { "Video and experiments" = "flows-video.md" },
+  { "MSVDX — open reconstruction" = "msvdx.md" },
+  { "Command catalog" = "command-catalog.md" },
+  { "Vitrail Burst / performance" = "burst.md" },
+  { "Recovery and validation flows" = "flows-validation.md" },
+  { "Supported hardware" = "status.md" },
+  { "Architecture" = "architecture.md" },
+  { "Build & recovery" = "build.md" },
+  { "DRM & UAPI" = "uapi.md" },
+  { "USSE" = "usse.md" },
+  { "PDS" = "pds.md" },
+  { "Tile pipeline" = "pipeline.md" },
+  { "Binary metadata reference" = "binary-reference.md" },
+  { "Conformance and stability" = "conformance.md" },
+  { "2D & presentation" = "presentation.md" },
+  { "Registers & errata" = "registers.md" },
+  { "Public register fields" = "public-registers.md" },
+  { "Memory formats and residency" = "memory-formats.md" },
+  { "Independent driver bring-up" = "bringup-manual.md" },
+  { "Performance & errata register" = "performance-and-errata.md" },
+  { "Testing & performance" = "testing.md" },
+  { "Build your own driver" = "ddk.md" },
+  { "Hands-on implementation lab" = "implementation-lab.md" },
+  { "Failure modes" = "errors.md" },
+]
+
+[project.theme]
+features = ["navigation.sections", "toc.follow", "content.code.copy"]
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

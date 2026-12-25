@@ -1,6 +1,6 @@
 # Vitrail engineering flows
 
-This visual handbook complements the DDK and the private Atlas: the Atlas maps source membership and literal references, while the flows here describe intended software control and data paths. An arrow is not proof that every hardware operation is qualified.
+This visual handbook complements the DDK and the [public architecture atlas](atlas.md): the Atlas maps source membership and literal references, while the flows here describe intended software control and data paths. An arrow is not proof that every hardware operation is qualified.
 
 - [Architecture and rendering](flows-render.md)
 - [Memory, ownership and R140 reuse](flows-memory.md)

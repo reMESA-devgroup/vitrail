@@ -56,4 +56,4 @@ flowchart LR
 
 R138's resident path passed host/i386 and a Gallium fixture. It was not exercised in the R140 local WebGL control; do not claim its physical behavior from other passing tests.
 
-See [R139 source](../../vitrail-3D/review/r139/README.md) and [R140 kernel source](../../vitrail-krn/review/r140/README.md).
+See [R139 source](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-3D/review/r139/README.md) and [R140 kernel source](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-krn/review/r140/README.md).

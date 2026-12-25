@@ -1,0 +1,7 @@
+# Vitrail Burst — adaptive scheduling
+
+Physical R142 SGX535 profiling (64 successful triangle submissions): median ioctl **254.77 ms**, dispatch 254.95 ms, lifetime management 0.349 ms, settle 0.041 ms, readback map 0.448 ms. This isolates the dominant interval to the ioctl but not its individual kernel or GPU stages. A 16 ms presentation budget is a target, not a demonstrated result.
+
+R146 is a standalone, independently authored scheduler controller. It considers per-context workload classes, history of retired submissions, draw cap, deadline, memory and DPM headroom, bounded wait, compatibility and barriers. It passed 5,760 modeled policy combinations on host and i386/QEMU. No driver integration or measured FPS improvement is claimed. Unknown DPM telemetry or lack of a guaranteed context-owner timer prevents batching; ambiguous execution stops the controller. The previous physically demonstrated two-draw grouping reduced 495 ms to 265 ms for that bounded case, not general application performance.
+
+Next: measure real kernel execution stages, qualify memory/DPM counters, connect the existing immutable ordered coverage queue, then test separate versus batched draws with exact pixels, per-frame latency, throughput, and pressure. No timeouts or capability limits are inflated.

@@ -106,7 +106,7 @@ Do not copy a raw register/value sequence or a stream merely because it produces
 
 A future hardware binary fixture must carry its exact source and license, inputs, command bytes **and relocation manifest** (not hard-coded physical addresses), resource sizes and ownership, state and expected entire target bytes, native receipt/retirement, error behavior and recovery. No proprietary firmware or other restricted artifacts should be bundled. Host encoding success is not evidence of physical execution.
 
-Existing R140 fixture: two 1024×256 target comparisons and one 64×64 sampling comparison, 528,384 pixels exact, three retired native scenes, four native 2D copies, zero CPU copies on the Mini 12. This proves the bounded render/sample/reuse path with the R140 cached-vmap correction; it does not publish or independently establish all VDM/TA/ISP/PBE bitfields. The corresponding correction and fixture are in [the R140 kernel review](../../vitrail-krn/review/r140/README.md).
+Existing R140 fixture: two 1024×256 target comparisons and one 64×64 sampling comparison, 528,384 pixels exact, three retired native scenes, four native 2D copies, zero CPU copies on the Mini 12. This proves the bounded render/sample/reuse path with the R140 cached-vmap correction; it does not publish or independently establish all VDM/TA/ISP/PBE bitfields. The corresponding correction and fixture are in [the R140 kernel review](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-krn/review/r140/README.md).
 
 ## Next priorities
 

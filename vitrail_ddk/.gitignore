@@ -1,0 +1,5 @@
+/dist/
+/.cache/
+/.venv/
+/docs/assets/atlas/mesa-public.json
+__pycache__/

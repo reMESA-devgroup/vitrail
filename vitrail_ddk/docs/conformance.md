@@ -67,4 +67,14 @@ Numeric values at or above the minimum do not establish that all legal programs 
 - Five-fixture archive (retained privately) SHA-256: `28ba0690100a8b6a1da49e13db3385d35e49b9ad83ad5d74e6ce2c17dbb7299d`.
 - Local WebGL archive (retained privately) SHA-256: `cd0a1ae592bfd16f4a74d47f44d3117767d3c16ffe7f7458c1164ace6afa4399`.
 
-Reference: [validation methodology](testing.md), [binary metadata](binary-reference.md), [R140 EACCES correction](../../vitrail-krn/review/r140/README.md).
+Reference: [validation methodology](testing.md), [binary metadata](binary-reference.md), [R140 EACCES correction](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/vitrail-krn/review/r140/README.md).
+
+
+## R142/R143 update — 24 December 2026
+
+- R142: 64 physical triangles above an independently generated 1/16-pixel edge oracle; 262,144 pixel comparisons, zero mismatches. The subpixel capability remains gated until the API contract is qualified.
+- R143: native BGRA COLOR fills with alpha 71/199; 8,192 exact external pixels, depth unchanged, no CPU raster/copy fallback in the test.
+- DDX A/B: ordinary X pixmap exports at depth 24 and 32 recovered via a bounded private GEM path. EGL pbuffer tests with both corrections checked 20,480 pixels across five cases, including independent read/draw surfaces.
+- Official `dEQP-GLES2.functional.prerequisite.read_pixels` passed in the R143 private pbuffer profile. Four shader cases and the triangle case failed; failures are retained. Across R140–R143, 32 unique names have observations (24 latest historical pass, 7 fail, 1 not supported); 17,133 of the 17,165 official names have not run. This is not one revision's conformance report.
+
+VTF is planned for a later Part 2. Native Wayland, GL 2.1 exposure, complete EGL/GLX desktop behavior, suspension/hibernation and full CTS remain pending.

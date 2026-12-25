@@ -42,6 +42,8 @@ I'm also researching other PowerVR SGX GPUs, including the SGX544
 - [Building an independent SGX535 driver](vitrail-3D/BUILDING-AN-SGX-DRIVER.md)
 - [Building an independent MSVDX driver](vitrail_vc/BUILDING-AN-MSVDX-DRIVER.md)
 - [Vitrail DDK developer guide](vitrail_ddk/README.md)
+- [Live interactive Vitrail DDK](https://remesa-nightly-vitrail-ddk.tunedgiraffe2048.chatgpt.site/) — explore the hardware, draw pipeline, boards and operation atlas.
+- [Build your own driver: hands-on implementation lab](vitrail_ddk/docs/implementation-lab.md) — runnable public C contracts and reproducible checks.
 
 - [Project provenance](PROVENANCE.md)
 - [Mesa integration](MESA-PROVENANCE.md)
