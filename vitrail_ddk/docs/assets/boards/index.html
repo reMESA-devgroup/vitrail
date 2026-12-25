@@ -2,25 +2,34 @@
 <style>
 :root{color-scheme:dark;background:#08101b;color:#dcebf4;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}header{padding:18px 20px 12px;background:#142b3e;border-bottom:1px solid #48697e}h1{font-size:clamp(21px,3vw,32px);margin:0;color:#e2f2ff}h2{font-size:21px;margin:.2em 0 .6em}h3{font-size:16px;margin:.4em 0;color:#a7e6d4}p{line-height:1.5;margin:.5em 0}.sub{color:#adc4d4;font-size:14px}a{color:#87d4ff}main{padding:14px;max-width:1600px;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #38566b;background:#102130;border-radius:10px;padding:12px}.boardwrap{overflow:auto}.boardwrap svg{width:100%;height:auto;display:block;min-width:390px}.chip{cursor:pointer;outline:none}.chip:hover rect,.chip:focus rect,.chip.selected rect{stroke:#d7ffed!important;stroke-width:2.8!important;filter:drop-shadow(0 0 5px #83e8c488)}.chip text{pointer-events:none}.small{font-size:13px;color:#aed0e0}.badge{display:inline-block;font-size:12px;padding:4px 7px;border-radius:4px;background:#25445c;color:#cee6f5;margin:4px 4px 0 0}.verified{border-left:4px solid #6cdec0;padding-left:9px}.observed{border-left:4px solid #e6c07a;padding-left:9px}.unknown{border-left:4px dashed #a1a9b7;padding-left:9px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:10px 0;color:#bfd6e2}button{background:#1c3547;color:#deedf4;border:1px solid #527892;border-radius:6px;padding:9px 12px;font:inherit;cursor:pointer;min-height:42px}button:hover{background:#2a4d67}.powerrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.flow{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:10px 0}.flow span{padding:8px;border:1px dashed #9cabb7;border-radius:6px;color:#b8d4e6;font-size:13px}.flow .arrow{border:0;padding:0;color:#8bcfea}.detail{margin-top:12px;padding:14px;background:#172d40;border:1px solid #476d82;border-radius:9px}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}footer{padding:12px;color:#9bb9cb;font-size:13px}table{width:100%;border-collapse:collapse}td,th{font-size:14px;border-bottom:1px solid #365467;padding:8px;vertical-align:top;text-align:left}@media(max-width:860px){.grid{grid-template-columns:1fr 1fr;min-width:840px}.comparewrap{overflow-x:auto}.powerrow,.detailgrid{grid-template-columns:1fr}.card{padding:8px}} 
 .physical-lab{margin:14px 0}.layout-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}.layout-controls label,.map-zoom{display:flex;align-items:center;gap:8px;color:#b7cdd6;flex-wrap:wrap;font-size:14px}.layout-controls input,.map-zoom input{accent-color:#82d0cf;max-width:145px}.layout-controls button[aria-pressed=true]{background:#174c4d;border-color:#82d0cf}.physical-scroll{overflow:auto;background:#0b1521;border-radius:9px;max-height:650px;scrollbar-color:#50717e #0b1521}.physical-scroll svg{width:100%;display:block;min-width:300px;height:auto;transition:width .15s ease}.layout-hotspot{cursor:pointer;outline:none}.layout-hotspot text{pointer-events:none}.layout-hotspot:hover rect,.layout-hotspot:focus rect,.layout-hotspot.selected>rect:first-child{stroke:#a9f8df;stroke-width:3}.embedded header{padding:12px 14px}.embedded header h1{font-size:22px}.map-zoom{margin:8px 0}@media(max-width:650px){.grid{grid-template-columns:1fr;min-width:0}.layout-controls{align-items:stretch}.physical-scroll{max-height:480px}.boardwrap svg{min-width:350px}}
+
+.lab-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.lab-heading h2{margin:.35em 0}.board-status{font:12px ui-monospace,monospace;border:1px solid #456479;padding:8px 9px;border-radius:5px;color:#b4c9d7;white-space:nowrap}.explorer-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(210px,.85fr);gap:12px;align-items:start}.explorer-inspector{min-width:0;border:1px solid #29485d;background:#10202d;padding:10px;border-radius:8px}.explorer-inspector h3{font-size:15px}.component-list{display:grid;gap:4px}.zone-button{font-size:13px;line-height:1.3;text-align:left;min-height:34px;padding:7px 9px;background:#132a3a;border-color:#294b5e}.zone-button.selected{background:#18505a;border-color:#82d0cf}.explorer-inspector .detail{font-size:14px;margin-top:10px;padding:10px;background:#0c1a24}.explorer-inspector .detail button{display:block;margin-top:8px;font-size:14px}.physical-scroll{cursor:grab;max-height:670px;min-height:200px;overscroll-behavior:contain}.physical-scroll.dragging{cursor:grabbing;user-select:none}.physical-scroll svg{width:100%;min-width:0;transition:none;margin-inline:auto}.layout-hotspot .hitbox{stroke-opacity:.57;stroke-width:1.5;stroke-dasharray:5 4}.layout-hotspot:hover .hitbox,.layout-hotspot:focus-visible .hitbox,.layout-hotspot.selected .hitbox{stroke:#a2f3e9;stroke-width:3;stroke-dasharray:none;stroke-opacity:1;fill:#4fdaee;fill-opacity:.10}.no-markers .layout-hotspot{visibility:hidden}.logical-layer{border:1px dashed #6a9bba;padding:12px;margin-top:12px;border-radius:7px;background:#0c202f}.logical-layer[hidden]{display:none}.logical-layer p{font-size:14px}.physical-lab{margin-top:4px}.physical-lab .badge{color:#9ae0e7;background:#123b4c}.layout-controls button[aria-pressed=true]{background:#18505a}.physical-lab .small{font-size:13px}.comparewrap{margin-top:16px}@media(max-width:1050px){.explorer-grid{grid-template-columns:1fr}.component-list{grid-template-columns:repeat(2,minmax(0,1fr))}.physical-scroll{max-height:560px}}@media(max-width:520px){.lab-heading{display:block}.board-status{display:inline-block;margin-bottom:5px}.component-list{grid-template-columns:1fr}.physical-scroll svg{min-width:0}.layout-controls{gap:6px}.layout-controls button{min-height:44px;padding:6px 9px;font-size:14px}.physical-scroll{max-height:450px}.explorer-inspector .detail{padding:9px}}
 </style></head><body><header><h1>Menlow · two board layouts</h1><p class="sub">Dell Inspiron Mini 12 (2008) and Sony VAIO P VPCP11 (2010) · component zones, not PCB traces or electrical pinout.</p><a href="../hardware/index.html#board">Hardware atlas</a> · <a href="../../board-comparison/">Documentation and source evidence</a></header>
-<main><div class="legend"><span class="verified">Manufacturer-documented component / interface</span><span class="observed">Public teardown / approximate module position</span><span class="unknown">Logical or unlocated element (not pin-level)</span></div><div class="comparewrap"><div class="grid">
+<main><div class="legend"><span class="verified">Manufacturer-documented component / interface</span><span class="observed">Public teardown / approximate module position</span><span class="unknown">Logical or unlocated element (not pin-level)</span></div><section class="card physical-lab" aria-labelledby="physical-title">
+<div class="lab-heading"><div><span class="badge">PHYSICAL EXPLORER</span><h2 id="physical-title">Dell Inspiron Mini 12 · component side</h2><p class="small">Original top-down reconstruction of visible board geometry. Approximate silhouette, component locations and decorative contacts; not to scale, not a measured PCB boardview.</p></div><span class="board-status">Illustrative · no netlist</span></div>
+<div class="layout-controls" role="group" aria-label="Choose Dell board view">
+<button id="main-layout" aria-pressed="true">Main PCB</button><button id="module-layout" aria-pressed="false">Removable module</button>
+<label for="layout-zoom">Zoom <input id="layout-zoom" type="range" min="100" max="300" step="20" value="100"><output id="layout-zoom-val">100%</output></label><button id="layout-reset">Fit</button>
+<button id="toggle-markers" aria-pressed="true">Hotspots</button><button id="toggle-logical" aria-pressed="false">Logical flow</button></div>
+<div class="explorer-grid"><div>
+<div id="physical-board" class="physical-scroll" tabindex="0" aria-label="Zoomable board illustration; drag empty canvas or scroll to pan"></div>
+<p class="small">Zoom and drag the canvas, or use scrollbars. Numbered targets select details, also accessible with Tab and Enter. Decorative linework is not an observed electrical connection.</p>
+</div><aside class="explorer-inspector">
+<h3 id="view-title">Main PCB</h3><div id="component-list" class="component-list" aria-label="Component selection"></div>
+<div id="physical-details" class="detail" aria-live="polite"><h3>Select a component zone</h3><p>Inspect evidence about visible areas.</p></div>
+</aside></div>
+<div id="logical-flow" class="logical-layer" hidden><h3>Functional domains · independent of physical placement</h3><p>The host CPU issues memory transactions to the SCH. The integrated graphics, display and video blocks share the memory subsystem. The pack and power management domain is distinct. These relationships are functional; no precise PCB signals are asserted.</p><div class="flow"><span>Atom CPU</span><b class="arrow">↔</b><span>US15W / memory controller</span><b class="arrow">↔</b><span>DDR2</span></div><div class="flow"><span>SGX535 / 2D / MSVDX</span><b class="arrow">↔</b><span>Shared memory</span><b class="arrow">↔</b><span>Display / scanout</span></div><div class="flow"><span>Removable battery</span><b class="arrow">↔</b><span>Power path &amp; EC (unlocated)</span><b class="arrow">→</b><span>ACPI / Linux</span></div><p><a href="../../platform-poulsbo/">Platform architecture</a> · <a href="../../board-comparison/">Evidence and limitations</a></p></div>
+</section><div class="comparewrap"><div class="grid">
 <article class="card"><h2>Dell Inspiron Mini 12</h2><span class="badge">PP40S / 1210</span><span class="badge">Atom Z520/Z530</span><span class="badge">1 GB DDR2</span><p class="small">Approximate internal top view, hinges at top. Component zones are not to scale.</p><div id="dell" class="boardwrap"></div></article>
 <article class="card"><h2>Sony VAIO P</h2><span class="badge">VPCP11 family</span><span class="badge">Z540 example</span><span class="badge">2 GB DDR2 example</span><p class="small">Approximate layout inferred from a public VPCP11 teardown. Exact model and PCB revision may differ.</p><div id="sony" class="boardwrap"></div></article>
 </div></div>
-<section class="card physical-lab" aria-labelledby="physical-title">
-<h2 id="physical-title">Dell Mini 12 · board and removable processor module</h2>
-<p class="small">Original approximate illustration based on the project’s board observations and the documented removable processor/memory module. This is not a traced boardview or electrical schematic; unverified package identities and connector pinouts are intentionally omitted.</p>
-<div class="layout-controls" role="group" aria-label="Choose Dell board view">
-<button id="main-layout" aria-pressed="true">Main PCB</button><button id="module-layout" aria-pressed="false">Processor / memory module</button>
-<label for="layout-zoom">Zoom <input id="layout-zoom" type="range" min="100" max="220" step="20" value="100"><output id="layout-zoom-val">100%</output></label><button id="layout-reset">Reset zoom</button></div>
-<div id="physical-board" class="physical-scroll" aria-label="Scrollable approximate board drawing"></div>
-<div id="physical-details" class="detail" aria-live="polite"><h3>Select a component zone</h3><p>Use the hotspots or keyboard to inspect the evidence for each area. Switch between the main PCB and removable module.</p></div>
-</section>
+
 <div id="detail" class="detail"><h2>Select any module on either board</h2><p>Click a component to compare its role, actual source evidence and common Poulsbo driver responsibilities. The battery is shown as a separate removable module; physical connector pinout is not known.</p></div>
 <div class="powerrow"><article class="card"><h3>Mini 12 · power and battery</h3><div class="flow"><span>19 V external DC IN</span><b class="arrow">→</b><span>Power path / charger</span><b class="arrow">↔</b><span>Removable main pack</span></div><div class="flow"><span>Pack battery management</span><b class="arrow">↔</b><span>EC / platform firmware*</span><b class="arrow">→</b><span>ACPI / Linux</span></div><p class="small">Separate CR2032 RTC supply. Charger and EC placement, bus and all pin assignments remain unverified.</p><button data-model="dell" data-id="battery">Battery evidence</button></article>
 <article class="card"><h3>VAIO P · power and battery</h3><div class="flow"><span>10.5 V external DC IN</span><b class="arrow">→</b><span>Power path / charger</span><b class="arrow">↔</b><span>VGP-BPS23 pack</span></div><div class="flow"><span>Pack battery management</span><b class="arrow">↔</b><span>EC / platform firmware*</span><b class="arrow">→</b><span>ACPI / Linux</span></div><p class="small">Optional BPL23 where manufacturer specifies compatibility. Exact controller location, bus and pin assignments remain unverified.</p><button data-model="sony" data-id="battery">Battery evidence</button></article></div>
 <div class="card" style="margin-top:12px"><h2>Battery telemetry reference</h2><p>*Both power graphs are functional abstractions. No observed pinout, electrical polarity or interchangeable charging system is inferred. Linux reports firmware-provided fields, not independent pack measurements.</p><table><tr><th>Field</th><th>Meaning</th></tr><tr><td>present / online</td><td>Reported presence and power source status</td></tr><tr><td>status</td><td>Charging, discharging, full or unknown</td></tr><tr><td>voltage_now / current_now</td><td>Reported microvolts / microamps; availability and current interpretation depend on driver</td></tr><tr><td>charge_* / energy_*</td><td>Microamp-hours or microwatt-hours; do not treat them as the same unit</td></tr><tr><td>capacity</td><td>Percentage reported or estimated by the driver</td></tr></table><p><a href="https://docs.kernel.org/power/power_supply_class.html">Linux power_supply documentation</a> · <a href="../../board-comparison/">Read-only diagnostics, primary sources and limitations</a></p></div>
 </main><footer>Original schematic-style illustrations for the DDK. No manufacturer's figure or teardown photograph is reproduced. No live hardware writes or battery controls.</footer>
+<script src="physical-board.js"></script>
 <script>
 'use strict';
 const src={dell:'https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-mini12_service%20manual_en-us.pdf',dellBattery:'https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-mini12_setup%20guide_en-us.pdf',sony:'https://www.sony.jp/products/overseas/contents/english/cp/vpcp115kg.html',sonyBattery:'https://www.sony.jp/support/vaio/products/manual/vpcp11/contents/01_har/02/01/01.html',sonyManual:'https://contents.sony.jp/support/vaio/download/man/4193362011.pdf',sonyTeardown:'https://hackaday.io/project/165134-vaio-palmtop-pc-msata-ssd-upgrade/',intel:'https://www.mouser.com/pdfdocs/82US15Wdatasheet.pdf'};
@@ -70,73 +79,55 @@ for(const m of ['dell','sony'])render(m);
 function detail(model,id){const n=modelData[model].nodes.find(x=>x[0]===id);if(!n)return;document.querySelectorAll('.chip').forEach(g=>g.classList.toggle('selected',g.dataset.model===model&&g.dataset.id===id));let p=document.getElementById('detail');p.replaceChildren();const el=(tag,text,parent=p)=>{let x=document.createElement(tag);x.textContent=text;parent.append(x);return x};const link=(name,url,parent=p)=>{let x=el('a',name,parent);x.href=url;return x};el('h2',modelData[model].title+' · '+n[5]);el('p',n[6]);let grid=el('div','');grid.className='detailgrid';let l=el('div','',grid);l.className=n[7];el('h3',{verified:'Manufacturer documentation',observed:'Public teardown / approximate zone',unknown:'Functional abstraction / location unknown'}[n[7]],l);el('p',n[8],l);link('Open source evidence',n[9],l);let r=el('div','',grid);el('h3','Driver and platform relationship',r);if(n[10]){let c=common[n[10]];el('p',c[1],r);link('Explore hardware operation map','../hardware/index.html#board',r)}else{el('p','A battery is an independent power subsystem. Pack identity, protection, charge control, EC and ACPI are distinct. Exact contact polarity and internal cell arrangement are unknown. Use only manufacturer-approved compatible pack/charger, never bridge contacts or bypass protection.',r);link('Read-only telemetry and safe boundaries','../../board-comparison/',r)}el('p','Map positions are approximate. No pinout or boardview is claimed.',p)}
 document.querySelectorAll('[data-model][data-id]').forEach(g=>{g.onclick=()=>detail(g.dataset.model,g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(g.dataset.model,g.dataset.id)}}});
 
-// Independent stylized physical illustration. Do not infer pinout, traces or
-// package identities from relative placement. Original photographs not shipped.
-const boardLayouts={
- main:{title:"Approximate Mini 12 main PCB",silkscreen:"MAIN PCB · approximate zone arrangement",
- areas:[
-  ["module-socket","Processor/memory module socket",178,87,250,113,"The removable module connects here in the observed arrangement and service documentation. This block is a connector region, not a validated pinout.","board-comparison/","module"],
-  ["cmos","RTC / CMOS cell and cable",458,32,90,59,"The separate RTC source is not the removable main battery. Exact cable assignment and electrical pinout are not established.","board-comparison/"],
-  ["ports","External ports zone",25,112,85,193,"Observed edge connectors; individual functions and routing vary by board/model. Use the official service manual and OS inventory.","platform-poulsbo/"],
-  ["pack","Main removable battery interface",190,322,350,47,"Battery-side edge, not an electrical schematic. Pack management and EC/ACPI status remain separate from actual power measurements.","board-comparison/"],
-  ["support","Supporting circuitry",365,217,187,76,"Approximate unclassified circuitry; no controller or voltage identification is asserted.","platform-poulsbo/"],
-  ["storage","Storage / flex region (unlocated)",45,32,108,55,"The logical PATA storage interface is documented for the SCH; placement of individual connector signals remains unverified.","platform-poulsbo/"]]},
- module:{title:"Approximate removable CPU/memory module",silkscreen:"MODULE · package identities not traced",
- areas:[
-  ["package-a","Large package A (unidentified)",127,57,120,105,"One of two large packages observed on the module. The Atom and SCH are documented platform blocks; no assignment of this specific package is verified.","platform-poulsbo/"],
-  ["package-b","Large package B (unidentified)",293,57,120,105,"Second observed large package. Exact package identity remains to be confirmed. SGX and MSVDX are logical integrated units, not claimed discrete external chips.","gpu-architecture/"],
-  ["memory-a","Memory package region 1",95,196,83,60,"Observed memory packages on the removable module; capacity and organization require exact identification.","memory-formats/"],
-  ["memory-b","Memory package region 2",203,196,83,60,"Observed package region; DDR2 is a shared platform resource, not dedicated graphics VRAM.","platform-poulsbo/"],
-  ["memory-c","Memory package region 3",311,196,83,60,"Observed package region; individual memory ranks and signal routes are not mapped here.","platform-poulsbo/"],
-  ["memory-d","Memory package region 4",419,196,83,60,"Observed package region; no undocumented wiring or memory timings are inferred.","platform-poulsbo/"],
-  ["edge","Module edge connector",95,305,407,33,"The removable module connects to the main PCB. Pin assignment, voltage and signal group are not established in this illustration.","board-comparison/","main"]]}
-};
+// Physical layer is approximate; functional flow is a separate view.
 let layoutMode="main",focusArea="";
 const physical=document.getElementById("physical-board"),zoom=document.getElementById("layout-zoom"),zval=document.getElementById("layout-zoom-val");
-function makeSvg(tag,attributes={},txt){
- const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
- Object.entries(attributes).forEach(([k,v])=>n.setAttribute(k,v));
- if(txt)n.textContent=txt;return n;
-}
+const componentList=document.getElementById("component-list"),markerButton=document.getElementById("toggle-markers");
 function setPhysicalZoom(){
- const svg=physical.querySelector("svg");if(svg)svg.style.width=zoom.value+"%";
+ const svg=physical.querySelector("svg");if(svg){const [w,h]=atlasPhysical.views[layoutMode].size; const limit=window.matchMedia("(max-width:520px)").matches?450:window.matchMedia("(max-width:1050px)").matches?560:670; const base=Math.min(physical.clientWidth,limit*w/h);svg.style.width=(base*Number(zoom.value)/100)+"px";}
  zval.textContent=zoom.value+"%";
 }
 function selectPhysical(id){
- const a=boardLayouts[layoutMode].areas.find(x=>x[0]===id);
+ const a=atlasPhysical.views[layoutMode].areas.find(x=>x[0]===id);
  if(!a)return;focusArea=id;
- physical.querySelectorAll("[data-area]").forEach(x=>{const selected=x.dataset.area===id;x.classList.toggle("selected",selected);x.setAttribute("aria-pressed",String(selected))});
+ for(const x of document.querySelectorAll("[data-area]")){const selected=x.dataset.area===id;x.classList.toggle("selected",selected);x.setAttribute("aria-pressed",String(selected));}
  const d=document.getElementById("physical-details");d.replaceChildren();
  for(const [tag,t] of [["h3",a[1]],["p",a[6]]]){const n=document.createElement(tag);n.textContent=t;d.append(n);}
- const link=document.createElement("a");link.textContent="Read technical reference";link.href="../../"+a[7];d.append(link);
- if(a[8]){const b=document.createElement("button");b.textContent=a[8]==="module"?"View removable module":"View main PCB";b.style.marginLeft=".6rem";b.addEventListener("click",()=>showPhysical(a[8]));d.append(b);}
+ const link=document.createElement("a");link.textContent="Technical reference";link.href="../../"+a[7];d.append(link);
+ if(a[8]){const b=document.createElement("button");b.textContent=a[8]==="module"?"Inspect removable module":"Return to main PCB";b.addEventListener("click",()=>showPhysical(a[8]));d.append(b);}
+}
+function applyMarkers(){
+ const show=markerButton.getAttribute("aria-pressed")==="true";
+ physical.classList.toggle("no-markers",!show);
+ for(const g of physical.querySelectorAll("[data-area]")){g.setAttribute("tabindex",show?"0":"-1");g.setAttribute("aria-hidden",String(!show));}
 }
 function showPhysical(mode){
- layoutMode=mode;focusArea="";physical.replaceChildren();
+ layoutMode=mode;focusArea="";physical.replaceChildren();componentList.replaceChildren();
  for(const [id,is] of [["main-layout",mode==="main"],["module-layout",mode==="module"]])document.getElementById(id).setAttribute("aria-pressed",String(is));
- const data=boardLayouts[mode],s=makeSvg("svg",{viewBox:"0 0 600 390",role:"group","aria-label":data.title});
- s.append(makeSvg("rect",{x:15,y:15,width:570,height:358,rx:16,fill:mode==="main"?"#164d45":"#185b81",stroke:"#75a8b1","stroke-width":2}));
- const label=makeSvg("text",{x:30,y:28,fill:"#d0e6e9","font-size":12},data.silkscreen);s.append(label);
- // Decorative mounting holes and grid features, not signal traces.
- for(const [x,y] of [[34,38],[565,38],[34,352],[565,352]])s.append(makeSvg("circle",{cx:x,cy:y,r:8,fill:"#0c1922",stroke:"#aec1c5","stroke-width":2}));
- for(const a of data.areas){const [id,title,x,y,w,h]=a;
-  const g=makeSvg("g",{tabindex:0,role:"button","aria-label":title,"aria-pressed":"false","data-area":id,class:"layout-hotspot"});
-  const fill=id.startsWith("memory")?"#263743":id==="edge"||id==="module-socket"?"#243d50":id==="cmos"?"#8e7753":"#1b303a";
-  g.append(makeSvg("rect",{x,y,width:w,height:h,rx:7,fill,stroke:"#9ab6bf","stroke-width":1.4}));
-  if(id==="edge"||id==="module-socket"){for(let i=0;i<Math.floor((w-14)/9);i++){g.append(makeSvg("rect",{x:x+7+i*9,y:y+h-13,width:4,height:7,fill:"#ceb277"}));}}
-  if(id.startsWith("package")||id.startsWith("memory")){g.append(makeSvg("rect",{x:x+8,y:y+8,width:w-16,height:h-16,rx:3,fill:"#131d26",stroke:"#7c929c"}));}
-  const words=title.split(" ");let line="",lines=[];for(const word of words){if((line+" "+word).length>Math.max(11,Math.floor(w/7))&&line){lines.push(line);line=word;}else line+=(line?" ":"")+word;}if(line)lines.push(line);
-  lines.slice(0,3).forEach((l,i)=>g.append(makeSvg("text",{x:x+w/2,y:y+h/2+(i-(Math.min(lines.length,3)-1)/2)*14,fill:"#e3f2f6","font-size":11,"text-anchor":"middle"},l)));
-  g.addEventListener("click",()=>selectPhysical(id));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPhysical(id);}});
-  s.append(g);
- }
- physical.append(s);setPhysicalZoom();selectPhysical(data.areas[0][0]);
+ const data=atlasPhysical.views[mode],s=atlasPhysical.draw(mode);
+ document.getElementById("view-title").textContent=data.title;
+ data.areas.forEach((a,i)=>{
+  const b=document.createElement("button");b.className="zone-button";b.dataset.area=a[0];b.setAttribute("aria-pressed","false");b.textContent=String(i+1).padStart(2,"0")+" · "+a[1];b.onclick=()=>selectPhysical(a[0]);componentList.append(b);
+ });
+ for(const g of s.querySelectorAll("[data-area]")){g.onclick=()=>selectPhysical(g.dataset.area);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPhysical(g.dataset.area);}};}
+ physical.append(s);setPhysicalZoom();physical.scrollTo(0,0);applyMarkers();selectPhysical(data.areas[0][0]);
 }
-document.getElementById("main-layout").addEventListener("click",()=>showPhysical("main"));
-document.getElementById("module-layout").addEventListener("click",()=>showPhysical("module"));
+document.getElementById("main-layout").onclick=()=>showPhysical("main");
+document.getElementById("module-layout").onclick=()=>showPhysical("module");
 zoom.addEventListener("input",setPhysicalZoom);
-document.getElementById("layout-reset").addEventListener("click",()=>{zoom.value=100;setPhysicalZoom();physical.scrollTo(0,0);});
+document.getElementById("layout-reset").onclick=()=>{zoom.value=100;setPhysicalZoom();physical.scrollTo(0,0);};
+markerButton.onclick=()=>{markerButton.setAttribute("aria-pressed",String(markerButton.getAttribute("aria-pressed")!=="true"));applyMarkers();};
+const logicalButton=document.getElementById("toggle-logical"),logical=document.getElementById("logical-flow");
+logicalButton.onclick=()=>{logical.hidden=!logical.hidden;logicalButton.setAttribute("aria-pressed",String(!logical.hidden));};
+let drag=null;
+physical.addEventListener("pointerdown",e=>{
+ if(e.pointerType!=="mouse"||e.button!==0||e.target.closest("[data-area]"))return;
+ drag=[e.clientX,e.clientY,physical.scrollLeft,physical.scrollTop,e.pointerId];physical.setPointerCapture(e.pointerId);physical.classList.add("dragging");
+});
+physical.addEventListener("pointermove",e=>{if(drag&&drag[4]===e.pointerId){physical.scrollLeft=drag[2]-(e.clientX-drag[0]);physical.scrollTop=drag[3]-(e.clientY-drag[1]);}});
+for(const type of ["pointerup","pointercancel","lostpointercapture"])physical.addEventListener(type,()=>{drag=null;physical.classList.remove("dragging");});
 showPhysical("main");
+new ResizeObserver(setPhysicalZoom).observe(physical);
 for(const model of ["dell","sony"]){
  const wrap=document.getElementById(model);
  const controls=document.createElement("label");controls.className="map-zoom";controls.textContent="Zoom this logical map ";
