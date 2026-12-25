@@ -37,3 +37,9 @@ The context identity, object handle/ID/generation, bounded byte range, mapping, 
 The relevant source includes vitrail_linux_memory.c, vitrail_persistent.c, kernel/remesa_gem_memory.c, remesa_retained_submit.c, remesa_scene_service.c, remesa_scene_backend_abi.c and remesa_sequence.c. Audit the exact handler and privilege gate; do not treat historical lab interfaces as stable API.
 
 For future UAPI work: define structure alignment and bounds, version rejection, role/ownership, per-client isolation, negative tests, retirement and recovery. A stable public UAPI is a separate review, not a byproduct of experimental hardware success.
+
+## Why versioned metadata and native command bytes remain separate
+
+The userspace API boundary transmits handles, counts, offsets, roles and other structured metadata. A kernel implementation resolves the handles in the submitting file's namespace and owns the actual memory mappings. The copied input must be fully initialized and not change during validation. Fixed-width integer fields and explicit reserved fields prevent accidental architecture-dependent layout changes; structure version and byte length must be checked before reading optional members.
+
+A command parser that understands only the top-level count but not the executable record grammar cannot establish safe native memory access. An independently validated backend must either construct the command from typed records in the kernel or verify every admitted executable record against ownership, extents and target-specific restrictions. Protect all arithmetic involving counts and offsets from overflow. The historical scene metadata example documents one versioned software format but grants no general raw-submit interface. See [binary metadata](binary-reference.md) and [kernel execution](kernel-execution.md).

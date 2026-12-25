@@ -23,3 +23,9 @@ This matrix covers observed failures and known driver safety boundaries, not eve
 | Suspend / hibernate / reset | Memory retention and recovery sequencing | Retain stock recovery and validated state; establish regression proof before advertising support | Not fully qualified |
 
 A rejected operation never counts as a physical success. A retired fence alone never proves pixel correctness or final presentation. Host and QEMU tests are evidence for serialization and guards, not proof of SGX execution.
+
+## Diagnose backwards from the first missing guarantee
+
+An empty window has several possible upstream causes. Check whether the consumer received a correctly identified buffer with valid layout and synchronization. If not, establish whether the renderer's target ever became visible. If it did not, identify whether a genuine native receipt was observed; then whether a valid command was issued at all. Only after narrowing that boundary should you change a shader, memory mapping, presentation path or producer. This prevents fixing a symptom by disabling the guard that identified it.
+
+A sample-size or bounds error can arise before hardware. A requester-specific MMU fault arises after a device memory access attempt and may result from a bad relocation, insufficient mapping, stale cache/translation, wrong permission or an earlier malformed command. A raw fault register does not uniquely identify a root cause. Keep the original state and affected resources while determining which validity guarantee failed. Do not repeatedly resubmit uncertain work or lengthen a timeout merely to report fewer failures. A reused numerical handle or stale IRQ is potentially more dangerous than an explicit refusal because it may make the driver release memory owned by another job.

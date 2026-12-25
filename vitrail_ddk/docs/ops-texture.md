@@ -1,5 +1,13 @@
 # Texture memory and sampling
 
+## Texture addressing and sampling contracts
+
+A mipmap is a set of separately defined levels, not just an alternate interpretation of the base image. For a 64 × 64 uncompressed RGBA8 level, tightly packed storage is 16,384 bytes. Repeatedly halving both dimensions until 1 × 1 yields seven levels: 64²+32²+16²+8²+4²+2²+1² = 5,461 texels or 21,844 bytes before padding. A target generator must retain the exact plane offsets, layout, alignment and allocated footprint for each level, instead of assuming the sum is the actual GPU texture-image size.
+
+Normalized texture coordinates refer to sampling positions, not direct byte offsets. Wrap and filter state decide which texels contribute, and linear filtering may access multiple neighboring texels across a wrap boundary. Ordinary and projected coordinates need distinct handling; derivatives, explicit LOD and implicit mip selection require independently qualified shader semantics. Validate these state combinations against textures whose neighboring texels and mip levels have intentionally different colors. A uniform texture cannot reveal an incorrect LOD or coordinate-bank selection.
+
+For compressed block formats the storage function depends on the format's block/minimum extent rules; the ordinary uncompressed width × height × bytes-per-pixel expression is not valid. PVRTC layout and partial updates are separate specification areas. Do not announce a compressed texture extension merely because a host parser accepts its payload; the decoder/sample path and actual filter behavior must succeed on the GPU. See [memory formats](memory-formats.md) and [USSE compiler](usse.md).
+
 [Source reference](https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf) · [Implementation and evidence](usse.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

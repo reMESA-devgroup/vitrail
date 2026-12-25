@@ -1,5 +1,11 @@
 # Legacy desktop OpenGL compatibility
 
+## Translating older desktop OpenGL semantics
+
+Legacy desktop GL includes fixed-function state and older vertex submission styles. A modern Gallium frontend can represent some fixed-function state using generated shaders, while texture environment, lighting, matrix and fog state still require the original API semantics. A native driver must not assume that support for programmable GLES2 means every generated desktop shader is immediately supported by its backend. Compile the actual generated IR and qualify the resulting primitive, interpolation and blend state.
+
+Application startup and gameplay are different workloads. A menu may exercise repeated texture/filter and blending patterns while world rendering adds transforms, depth testing and large mesh updates. A simple window or triad of colored vertices entering the native path is useful evidence but cannot establish an entire game's compatibility or performance. Keep the actual application path, native submission and final visible output records distinct.
+
 [Source reference](https://registry.khronos.org/OpenGL-Refpages/) · [Implementation and evidence](ddk.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

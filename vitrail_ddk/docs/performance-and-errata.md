@@ -31,3 +31,9 @@ An adaptive scheduler should only batch compatible work, respect barriers and de
 These are project observations, not a vendor-published list of silicon defects. To establish a hardware erratum, demonstrate reproducibility on exact stepping, a correct independently specified command contract, condition/outcome, isolation from software defects, and a qualified workaround. Document both positive and negative results.
 
 [Errors and recovery](errors.md) · [Testing and performance](testing.md) · [Conformance](conformance.md) · [Intel SCH datasheet](https://www.mouser.com/pdfdocs/82US15Wdatasheet.pdf).
+
+## Separate software overhead from active rendering
+
+An ioctl wall-clock duration can include CPU allocations, memory clearing, cache operations, locking, mapping, powering the engine, command issue, device processing and retirement. A stage timestamp of approximately 0.3 ms in raster does not imply that the entire scene is expected to finish in 0.3 ms. Conversely, a long ioctl must not be attributed entirely to the shader if the measured bottleneck is in host-side memory management.
+
+Two 32 MiB temporary buffers total 64 MiB (67,108,864 bytes). Clearing both every scene creates that nominal quantity of CPU writes before cache traffic, mapping and GPU work. At four scenes per second the write volume alone would be 256 MiB/s. The historical R151 scoped physical latency reduction from about 262 ms to 148 ms indicates that CPU-side cleanup costs were important in that workload; it does not qualify a new release's application frame rate. Reusing storage can remove redundant work only where the same authorized content/ownership and retirement contract permits it. Never trade zeroing of sensitive cross-client memory for speed.

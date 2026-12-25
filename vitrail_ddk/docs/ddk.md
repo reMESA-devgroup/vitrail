@@ -46,3 +46,9 @@ This is a proposed source release layout, not an already implemented standalone 
 ## Adding a new GPU revision
 
 Reuse architecture and interfaces where appropriate but do not copy command words across steppings blindly. First identify hardware, then validate an isolated reference job and memory ownership. Add a new device-specific capability only after host, i386 and physical proof. A compiler accepted on a different emulator or a registered PCI ID does not prove execution.
+
+## Build one native path end-to-end
+
+Begin with an exact target revision and existing kernel ownership model. Make a standalone reference semantic triangle and independently compute expected output. Establish the vertex memory, target, submission and output-retirement contracts. Then implement and verify the public numerical launch and MMU helpers without hardware accesses. Use authorized public definitions and separately established physical evidence to fill the target-specific USSE, PDS and VDM/TA/ISP/PBE command grammar. Each revision of this work should have reproducible source, exact build identity, positive and negative cases.
+
+A developer can run the DDK's host examples today to learn the semantic packet, numerical register fields, page-address and PTE model, and resource lifecycle. That establishes a working software skeleton rather than a complete installable 3D driver. Preserve the missing fields and unsupported profiles visibly so a contributor can target a specific research gap instead of reimplementing the whole architecture from guesswork. Continue with [native encoder engineering](native-encoders.md), [kernel execution](kernel-execution.md), and [ISP/PBE](isp-pbe.md).

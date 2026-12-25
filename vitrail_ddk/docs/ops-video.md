@@ -1,5 +1,11 @@
 # MSVDX, MTX and overlay
 
+## Temporal ownership and video/display independence
+
+Video decoding produces images with dependencies across pictures. A reference image can be required for a later prediction even after its display interval ends. A display consumer may hold a decoded image after the decoder no longer needs it. Consequently the allocator must track decoder reference ownership and display ownership separately. Two completion events can refer to the same allocation at different moments; the current generation must match before releasing any resource.
+
+A hardware decoder also requires bitstream bounds, surface pitches/plane offsets, complete initialized descriptors and a target-specific control transport. Firmware response names alone do not establish a compatible message grammar. Confirm the exact historical public-source target before implementing any command, and keep the independent reconstruction separate from legacy physical evidence. See [MSVDX](msvdx.md) for an NV12 numerical example and [video flows](flows-video.md) for ownership transitions.
+
 [Source reference](https://github.com/reMESA-devgroup/vitrail/blob/vitrail-ng/MSVDX-PROVENANCE.md) · [Implementation and evidence](msvdx.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

@@ -1,52 +1,45 @@
-# Vitrail 3D development kit
+---
+hide:
+  - toc
+---
+# Vitrail DDK
 
-**Engineering reference • R140 reference baseline • R143 qualification update • 24 December 2026**
+<div class="ddk-hero">
+  <p class="ddk-kicker">POWERVR SGX535 · INTEL POULSBO / MENLOW</p>
+  <h2>Hardware engineering manual</h2>
+  <p>Follow the architecture from API state and geometry to native command production, tile processing, pixel stores, Linux memory management and display consumption.</p>
+  <div class="ddk-actions"><a class="ddk-primary" href="./draw/">Read the Draw pipeline</a><a href="./implementation-lab/">Build the public lab</a></div>
+  <p class="ddk-caption">Engineering reference · Public source and scoped historical evidence · Not a complete proprietary DDK or installable conformant driver</p>
+</div>
 
-Vitrail is reMESA's experimental GPU driver for Intel GMA 500/Poulsbo (PowerVR SGX535). It integrates a Mesa 25.2.0-derived Gallium implementation with a paired DRM kernel module. We document the implementation, reproducible hardware tests, and development workflow rather than claim an official SGX DDK.
+## Start with the data path
 
-This manual is for developers and reviewers, not a stable installer or a conformance certificate. The MSVDX video decoder and MTX experiments belong to separate projects and provenance tracks. The manual describes the engineering reference, with source released in stages. It does not provide a standalone buildable driver.
+<div class="ddk-grid">
+  <a class="ddk-card" href="./platform-poulsbo/"><span class="ddk-kicker">01 / PLATFORM</span><strong>Inside Menlow</strong><span>Atom, the system controller hub, shared DDR2, board layout and power.</span></a>
+  <a class="ddk-card" href="./draw/"><span class="ddk-kicker">02 / GEOMETRY</span><strong>Draw and native dispatch</strong><span>From GL calls and immutable state to shader and vertex execution.</span></a>
+  <a class="ddk-card" href="./usse/"><span class="ddk-kicker">03 / PROGRAMMABLE</span><strong>USSE and PDS</strong><span>Shader IR, linking, register roles, data transport and launch-field boundaries.</span></a>
+  <a class="ddk-card" href="./isp-pbe/"><span class="ddk-kicker">04 / RENDERER</span><strong>ISP and pixel backend</strong><span>Coverage, interpolation, depth, stencil, blending, target layout and stores.</span></a>
+  <a class="ddk-card" href="./kernel-execution/"><span class="ddk-kicker">05 / KERNEL</span><strong>MMU, DMA and IRQ</strong><span>Verified page-table arithmetic, owned buffers, retirement and recovery.</span></a>
+  <a class="ddk-card" href="./presentation/"><span class="ddk-kicker">06 / OUTPUT</span><strong>2D and presentation</strong><span>Native transfer, display image layout, synchronization and consumer-visible results.</span></a>
+  <a class="ddk-card" href="./msvdx/"><span class="ddk-kicker">07 / VIDEO</span><strong>MSVDX / MTX</strong><span>Independent video reconstruction, picture references, decode and Overlay2.</span></a>
+  <a class="ddk-card" href="./native-encoders/"><span class="ddk-kicker">08 / IMPLEMENTATION</span><strong>Native encoder engineering</strong><span>Public numerical codecs, software contracts and precise unresolved native grammar.</span></a>
+</div>
 
-## Hardware engineering encyclopedia
+## Interactive technical reference
 
-[**Explore the hardware atlas, operation catalog, motherboard, binary layouts and state machines**](assets/hardware/index.html)
+The hardware atlas indexes the platform and operations. It complements the narrative chapters rather than replacing them. The upstream Mesa constellation remains a secondary, lexical source-navigation tool.
 
-- [Hardware operation reference and API index](atlas.md)
-- [Secondary upstream Mesa constellation](assets/atlas/index.html)
+<div class="ddk-grid ddk-grid-tools">
+  <a class="ddk-card" href="./assets/hardware/index.html"><strong>Hardware operation atlas</strong><span>122 operation contracts, 22 functional units, API lookup, binary inspector and state machines.</span></a>
+  <a class="ddk-card" href="./assets/boards/index.html"><strong>Compare physical platforms</strong><span>Logical Dell Mini 12 and Sony VAIO P board layouts, components and batteries.</span></a>
+  <a class="ddk-card" href="./assets/hardware/draw.html"><strong>Interactive draw explorer</strong><span>Stage-by-stage rendering and an interpolation model without device access.</span></a>
+  <a class="ddk-card" href="./assets/atlas/index.html"><strong>Mesa constellation</strong><span>70,462 upstream nodes and 104,862 relationships. Not a hardware command map.</span></a>
+</div>
 
-## Hardware engineering reference
+## Use this manual to develop a driver
 
-- [Poulsbo platform and motherboard data paths](platform-poulsbo.md)
-- [Inside the GPU: TBDR](gpu-architecture.md)
-- [Anatomy of a polygon from API to pixel](polygon-walkthrough.md)
-- [GPU experimental evidence](gpu-experiments.md)
+Read the [software architecture and data flow](architecture.md), [binary metadata](binary-reference.md), [register sources](public-registers.md), [memory layouts](memory-formats.md), [command catalog](command-catalog.md) and [driver bring-up workflow](bringup-manual.md). The [implementation lab](implementation-lab.md) and [MMU/launch field lab](kernel-execution.md) run on an ordinary development host and intentionally do not execute GPU work.
 
-## Documentation
+The public release contains selected source, numerical register and MMU codecs, native 2D record encoders and checked software contracts. The independent full SGX535 USSE/PDS machine-instruction and VDM/TA/ISP/PBE command grammars remain unresolved. A source field, host test, QEMU test, physical native execution, and visible consumer frame are distinct evidence levels.
 
-- [Public architecture atlas](atlas.md)
-- [Command catalog](command-catalog.md)
-- [MSVDX open reconstruction](msvdx.md)
-- [Vitrail Burst / performance](burst.md)
-
-- [Visual engineering flows](flows.md)
-
-- [Qualification and hardware](status.md)
-- [Architecture](architecture.md)
-- [Build and recovery](build.md)
-- [DRM/UAPI and resources](uapi.md)
-- [USSE shader compiler](usse.md)
-- [PDS and vertex transport](pds.md)
-- [TA, ISP, PBE and command streams](pipeline.md)
-- [Binary metadata reference](binary-reference.md)
-- [R140 conformance and stability](conformance.md)
-- [Presentation, 2D and browser](presentation.md)
-- [Registers and errata](registers.md)
-- [Testing, performance and debugging](testing.md)
-- [Building your own driver](ddk.md)
-- [Hands-on implementation lab with published C code](implementation-lab.md)
-- [Draw: API to native pixels](draw.md)
-
-Evidence levels: **source**, **host**, **i386/QEMU**, **physical**, **physical window/application**. A result may establish one level without establishing the next. Documentation is tied to the exact baseline, not future revisions.
-
-- [Failure modes and safe recovery](errors.md)
-
-The existing repository provenance and notices apply separately. The hardware atlas distinguishes conceptual operation contracts, source references, scoped physical evidence and open binary/ISA questions; the secondary Mesa dependency graph excludes private sources. Full hardware command and ISA documentation remains incomplete.
+Consult [testing](testing.md), [physical results](gpu-experiments.md), [conformance](conformance.md), [errors](errors.md) and [performance](performance-and-errata.md) for precise scopes. No result is promoted beyond the revision and route on which it was established. Existing repository source attribution and licensing remain applicable.

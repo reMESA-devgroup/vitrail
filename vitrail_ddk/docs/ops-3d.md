@@ -1,5 +1,13 @@
 # Geometry, rasterization and fixed state
 
+## Reading this operation reference as an implementation guide
+
+Every API operation in this catalog changes or consumes a subset of graphics state. The native renderer must derive the effective state at draw time, not simply forward the user's latest API call as a hardware register change. A viewport modification changes coordinate placement; a scissor change restricts writes; a depth function changes sample acceptance; an attachment change may replace the target object and its layout; a shader change can require a different linked resource plan. Changing blend factors should not invalidate an otherwise compatible vertex program, but it may require changing fragment export or pixel backend state. Record these dependencies in the state tracker and test invalidation explicitly.
+
+A single draw joins the topology, transformed geometry, shader semantics, fixed-function controls and memory objects into a transaction. For triangle strips and fans the primitive assembly order matters; degenerates, winding and primitive boundaries cannot be handled as if each input group is an independent triangle list. Lines and points also have different coverage and interpolation rules. If a software frontend expands geometry to triangles, it must verify API-equivalent coverage and report the route accurately rather than claiming native line/point instruction support.
+
+Evidence is strongly state-dependent. A passing triangle that uses a constant color, no depth, no scissor and a tightly packed private target does not establish blending into an alpha-bearing shared target. Extend coverage along one dimension at a time, retain the expected exterior image, and classify the result at the exact execution boundary. See the [polygon walkthrough](polygon-walkthrough.md) for numerical coordinate and interpolation examples and the [ISP/PBE chapter](isp-pbe.md) for depth, stencil, blend and storage contracts.
+
 [Source reference](https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf) · [Implementation and evidence](polygon-walkthrough.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

@@ -1,5 +1,11 @@
 # Tile, memory and execution control
 
+## Resource pressure during scene construction
+
+Tiling translates transformed geometry into references consumed later; it is a finite-buffer problem even when the color framebuffer itself is small. Parameter storage and rendering resources must stay retained across the actual tiler-to-renderer dependency. Count allocation bytes, live scenes and measured storage high-water marks separately. A clear-only scene, geometry-heavy scene and shader-heavy scene stress different domains. A policy that fixes a pressure failure by increasing an arbitrary software capacity without validating ownership can simply move the fault to another stage.
+
+A coherent backend applies backpressure before exceeding memory and retains resources across uncertain execution. Closing a batch should respect dependencies such as attachment changes, texture reads from previous outputs and blending ordering. A native job that reaches TA completion does not prove that later pixel work is done; the resource release predicate must be tied to its last actual access stage. See [tile pipeline](pipeline.md), [ISP/PBE](isp-pbe.md) and [kernel execution](kernel-execution.md). The register definitions and event names identify numerical fields, not an independently verified DPM recovery protocol.
+
 [Source reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/vertex-processing.html) · [Implementation and evidence](pipeline.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

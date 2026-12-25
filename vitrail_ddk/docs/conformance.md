@@ -78,3 +78,9 @@ Reference: [validation methodology](testing.md), [binary metadata](binary-refere
 - Official `dEQP-GLES2.functional.prerequisite.read_pixels` passed in the R143 private pbuffer profile. Four shader cases and the triangle case failed; failures are retained. Across R140–R143, 32 unique names have observations (24 latest historical pass, 7 fail, 1 not supported); 17,133 of the 17,165 official names have not run. This is not one revision's conformance report.
 
 VTF is planned for a later Part 2. Native Wayland, GL 2.1 exposure, complete EGL/GLX desktop behavior, suspension/hibernation and full CTS remain pending.
+
+## Interpreting capability limits as contracts
+
+Advertised API limits define what applications may use and therefore constrain the implementation. A hardware resource bound, a current kernel admission limit, a compiler's internal storage budget and the minimum required by an API version are not interchangeable. For instance, a shader frontend can expose an attribute count while an unsolved vertex-fetch combination still fails the renderer. Increasing a reported limit without extending and validating the associated operation broadens unsupported behavior.
+
+Test each combination through the actual public entry point, verify the selected native execution path, and check expected results and error conditions. Report the observed software configuration's advertised values separately from the hardware's theoretical capabilities. The prior R140/R143 scoped CTS results remain historical measurements of those builds; they do not certify the new public documentation or host field lab.

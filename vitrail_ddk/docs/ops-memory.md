@@ -1,5 +1,11 @@
 # Resources, caches and synchronization
 
+## Mapping and lifetime are orthogonal
+
+A buffer can be fully allocated yet not mapped into a GPU address space. A mapping can remain valid yet contain stale contents. A valid and visible resource can still be in flight and unsafe to recycle. Model these as distinct state variables rather than a single boolean such as `ready`. When a client writes a buffer, advance the content generation as appropriate and maintain the synchronization contract with previous readers. When it closes a handle, release the client's reference but preserve mappings retained by pending device work.
+
+An MMU validator must range-check the effective address and every byte through the access footprint, not merely the first page. The public Linux software splits a 32-bit address by directory/table/offset (10/10/12 bits); a request crossing 0x003fffff to 0x00400000 spans two directory indices. The host field lab exercises these exact boundaries. It does not authenticate actual physical backing or prove that cache maintenance completed. See the [memory layout](memory-formats.md) and [kernel execution chapter](kernel-execution.md) for the numerical and synchronization breakdown.
+
 [Source reference](https://docs.kernel.org/gpu/drm-mm.html) · [Implementation and evidence](uapi.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

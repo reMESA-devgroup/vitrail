@@ -34,3 +34,11 @@ Track CPU draw setup, scene count, submission and retirement latency, 2D bandwid
 ## Safe experiment workflow
 
 Confirm boot/kernel, module BuildID and SHA, runtime, GPU revision/render node, recovery entry, power and disk. Use one GPU executor, one isolated workload. Keep previous known-good tree and runtime. Save full source, changed patch, build log, test parameters and raw evidence; record host/QEMU/physical distinction and next action. Run prior physical reference after meaningful changes and stop on the first uncertain/corrupt output.
+
+## Reproducible evidence and regression construction
+
+For each physical test preserve the exact paired userspace and module identities, target PCI/core revision, command or API workload, initial buffer bytes, expected values, actual output and retirement/error records. Host fixtures verify arithmetic and validation; target i386/QEMU verifies executable/ABI behavior; only a run on the corresponding silicon with matched output constitutes physical evidence. These labels remain attached to the case rather than to the project as a whole.
+
+Construct independent expected pixels from source-level arithmetic where possible, using a declared tolerance where the API permits variation. Include untouched regions and padding as sentinels to catch writes outside the desired operation. When comparing performance, use the same resolution, content, state and observation boundaries before and after; a scene counter is not a frame counter. A measured render-time improvement tells only part of the story if the application still stalls in host preparation, resource synchronization or consumer presentation.
+
+Official Piglit and dEQP results should retain named PASS, FAIL, NOT_SUPPORTED and unrun cases. A selected set must not be converted to a complete conformance statement. A host implementation check of a texture codec is not the corresponding GLES CTS case, and a native draw whose output differs remains a failure despite successful retirement.

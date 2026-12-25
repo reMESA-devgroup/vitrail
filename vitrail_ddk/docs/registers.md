@@ -24,3 +24,9 @@ Do not mistake ioctl offsets for MMIO addresses. A source definition or read-onl
 | Shader TEMP/PA/SA limits in validators | admitted software path limits; do not assume general hardware limits |
 
 A future official-style errata entry requires the exact revision, reproducible workload, expected/observed state and evidence file. Distinguish hardware behavior from bugs in the driver or frontend. Preserve negative results and do not claim all steppings share the same behavior.
+
+## Register field qualification model
+
+A register block is identified by its address space, byte offset and data width. A mask only describes which bits encode a field; it conveys no reset value, access permissions, reserved-bit behavior, read side effects, timing constraints or required sequence. Treat the register's software source definition and verified device access contract separately. A public Linux field definition may be shared with related devices without proving that an operation works on SGX535 rev121.
+
+For a numerical field occupying bits 7:4, the mask is 0xf0 and a raw value v in [0,15] contributes v << 4. A host packer can reject 16 rather than truncate it. An unpacker can preserve unknown upper bits as unresolved rather than assigning them names. Such arithmetic can be proven exhaustively without any device access. Actual write sequences must be established under the real kernel owner, with the correct power state and synchronization, and are intentionally not derived from masks alone. See [public register reference](public-registers.md) and [native-field lab](kernel-execution.md).

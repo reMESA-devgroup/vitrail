@@ -36,3 +36,9 @@ kernel/dkms.conf has AUTOINSTALL=no, experimental package remesa-gma500gfx, hist
 Retain the stock module and default boot, and prepare a separate isolated test entry. Never force remove/load a module, override vermagic, change the boot default incidentally, or bind two drivers to the same PCI device. Confirm current kernel, module identity/binding, render node, PCI device, AC power and adequate disk. Use the revision-specific runtime in an isolated process/graphics environment before any system installation. Running a passed build on a new GPU/kernel is a new experiment.
 
 Keep runtime SHA-256, source manifest, compiler and module SHA/BuildID paired. If execution is uncertain, stop and retain any hardware-accessible objects. General DKMS user installation, recovery, distro kernel updates and other devices remain pending.
+
+## Reproducible build identity and paired components
+
+A Mesa userspace module compiled with a new toolchain may require newer glibc, C++ runtime or loader symbols even if it targets i386. A tester on Debian 12 may therefore be unable to load a binary built on a newer distribution. Inspect the actual ELF architecture and required library versions, preserve compiler and dependency versions, and keep loader modules paired with their matching core. An exact kernel module build must match target headers, vermagic, and applicable symbol versioning; these checks provide compile-time/ABI confidence but not device execution proof.
+
+A release archive needs the corresponding sources, license notices, dependency and recovery instructions, hashes and scope of verified results. Avoid embedding private account data, API tokens or machine-local credentials in an application test package. A stock recovery boot and original display driver should remain available. For the public reference build, the host-only C checks are independent of the private Mesa runtime and should remain runnable on a normal Linux development machine.

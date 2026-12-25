@@ -32,3 +32,17 @@ A PCI function may expose several engines. Establish ownership before accessing 
 - [Dell service documentation](https://www.dell.com/support/product-details/en-us/product/inspiron-mini12/resources/manuals).
 
 See [GPU architecture](gpu-architecture.md), [polygon data flow](polygon-walkthrough.md), [experiments](gpu-experiments.md) and [atlas](atlas.md).
+
+## Platform constraints for an independent driver
+
+The Atom's FSB links the CPU to the system controller hub; the integrated graphics and video engines and memory controller are inside that platform domain. Device enumeration describes visible PCI functions and their resources, not every internal silicon processor. A GPU address inside its assigned aperture also differs from the PCI BAR that exposes control registers. The stock kernel can map a control aperture without implementing a complete native rendering interface.
+
+The upstream [Linux v5.10 gma500 platform header](https://github.com/torvalds/linux/blob/v5.10/drivers/gpu/drm/gma500/psb_drv.h) and its device initialization provide a public starting point for resource ownership. The Poulsbo SGX MMIO window is described as BAR0-relative 0x40000 with size 0x8000, or 32 KiB; it does not follow that every aligned address in those 32 KiB is safe to read. Some register access has side effects, and writing or acknowledging an unknown register may corrupt state. An independent driver uses supported symbolic fields under one owner and never performs blind register writes.
+
+The platform's memory bandwidth and capacity are shared by CPU data, graphics parameter storage, textures, render targets, decode references, display reads and I/O. A 1280 × 800 32-bpp surface alone is approximately 3.91 MiB; three color buffers plus a same-size depth buffer require about 15.63 MiB before all other allocations. A device does not need discrete VRAM to have substantial memory pressure or contention. Preserve physical mappings, reserve space for the active display, and make resource-pressure decisions using actual accounting rather than a nominal maximum image size.
+
+## Power state, resume and chipset ownership
+
+The display controller, SGX and MSVDX have different work and state. The software should stop new submissions first, resolve work already issued, synchronize interrupts, establish that relevant DMA has ceased and only then release memory or mappings. A suspend path may retain object metadata for restoration while invalidating old execution receipts. Resume requires restoration of the platform-specific clock, mapping, cache and device state, and a new known-good rendering and display validation. Hibernation adds a reboot boundary: the saved memory image does not imply that device-local state or DMA context persists.
+
+The Dell and Sony board illustrations are logical, interactive maps of documented subsystems and observed board layouts, not electrical schematics. Board-specific connectors, actual battery configuration, display routing and BIOS power behavior require direct model-specific evidence. [Board comparison](board-comparison.md) presents these boundaries; [kernel execution](kernel-execution.md) describes how to bind device and memory lifecycle together.

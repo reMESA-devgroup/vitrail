@@ -35,3 +35,13 @@ This is the software architecture, not an official hardware block diagram. The p
 The paired kernel module is remesa_gma500gfx. Kernel/Kbuild and psb_drv.c define the module and ioctl registration. The internal kernel currently also builds separate video code, so a release advertised as 3D-only needs an actual source/build split and audit.
 
 Keep FIRE #3 and the qualified raster reference unchanged while isolating new stages. Command metadata, shader execution, target write, retirement and final presentation are distinct observations. Legacy CPU helpers exist in the source tree but must not be counted as native hardware rendering.
+
+## Control flow, data ownership and validation domains
+
+Application threads update API state and request draws through Mesa. The frontend and Gallium context need an immutable snapshot at the moment a GPU job becomes asynchronous. A shader cache can retain linked program objects, but a texture or vertex update must advance its resource generation where prior command content is no longer valid. Treat semantic state, shader byte images, actual command bytes and the kernel submission envelope as separate typed objects. Their lifetimes overlap but their meanings do not.
+
+The kernel authenticates file-owned backing and allowed access roles, validates resource bounds and native admission, and establishes device mappings and synchronization before issuance. After issuance it retains the precise job's resources. Even an operation that takes a few milliseconds may have many prior or subsequent host operations; never reclaim buffers based on elapsed wall-clock time alone. An operation receipt belongs to a specific context and generation, not simply to a numerical GPU address or shared IRQ.
+
+A native render can produce color and depth in private objects; either a compatible consumer shares the retired buffer or the driver performs an independently validated transfer. This separates driver render correctness from surface layout, consumer fence handling, compositor presentation and scanout. Logs should identify the first failed boundary, rather than treating an empty window as a generic shader failure.
+
+An independent driver can reuse the public ownership model, launch-register arithmetic, field decoder and catalog as design references while completing the missing target-native grammar. See [native encoder engineering](native-encoders.md), [kernel execution](kernel-execution.md), [draw pipeline](draw.md), and [ISP and PBE](isp-pbe.md). No source chapter declares an unresolved native format ready for general execution.

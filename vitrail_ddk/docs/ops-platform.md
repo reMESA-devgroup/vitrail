@@ -1,5 +1,11 @@
 # Board, installation and power
 
+## Lifecycle recovery and fault isolation
+
+The operating system owns the chipset's enumerated resources. A native driver may hold different internal power/engine states but must coordinate them under one owner. A suspend operation changes the availability of those resources and may invalidate cached device state. New submissions should stop before drain, interrupt synchronization and power transition. Resume demands that the expected mappings and visibility be restored before issuing work. The presence of a supported ACPI state does not establish that these transitions preserve rendering or video correctness on a particular machine.
+
+Handle each observed failure in its original context: no device access, access refused, work issued with known error, or possible ongoing DMA. A chipset freeze historically observed during video development motivates careful ownership and quiescence; it is not evidence of a particular internal processor's undocumented responsibilities. The stock boot remains the recovery boundary. See [Poulsbo platform](platform-poulsbo.md), [kernel execution](kernel-execution.md), and [bring-up](bringup-manual.md).
+
 [Source reference](https://www.mouser.com/pdfdocs/82US15Wdatasheet.pdf) · [Implementation and evidence](platform-poulsbo.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

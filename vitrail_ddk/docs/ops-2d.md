@@ -1,5 +1,11 @@
 # 2D engine and desktop composition
 
+## 2D engine responsibilities and safe copy
+
+A copy request describes source and destination surfaces, rectangles, layout and operation semantics. If the underlying allocation aliases, relative offsets and row pitches determine whether writing one destination pixel overwrites a source needed later. Choosing a traversal direction is necessary but may not suffice for arbitrary transformed or differently laid-out aliases; refuse cases outside the verified copy grammar. A clear or fill additionally needs an exact destination format and mask; using a raw full-word fill would be wrong for an operation that must preserve one packed aspect.
+
+The published Linux-derived 2D helper validates a bounded copy/fill grammar on the host. Its numeric packet format is separate from 3D native scene command encoding and is not a raw userspace execution right. The kernel must resolve owned buffers independently, synchronize reads/writes and authenticate retirement. Actual presentation is another stage: exporting an FD is not the same as showing its contents. See [presentation](presentation.md), [kernel execution](kernel-execution.md) and the [2D source guide](https://github.com/reMESA-devgroup/vitrail/tree/vitrail-ng/vitrail-2d/beta-core).
+
 [Source reference](https://docs.kernel.org/gpu/drm-kms.html) · [Implementation and evidence](presentation.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.

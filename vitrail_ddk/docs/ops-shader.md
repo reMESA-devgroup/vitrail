@@ -1,5 +1,11 @@
 # Programmable shading and dispatch
 
+## Compiler interfaces and failure propagation
+
+An API shader request becomes executable only after linking succeeds, live stage inputs and outputs are resolved and the backend can allocate resources under its admitted constraints. A compiler error must prevent the native job from being issued; submitting a replacement shader that silently omits unsupported operations changes the API result and conceals the real blocker. Preserve the IR and exact diagnostic for the first rejected operation.
+
+Uniform storage is not simply a copy of the declared source count. A vector uniform can have multiple scalar components, some components may be optimized away, and hardware storage may reserve a prefix or require special placement for state. Record the API-visible location, component width, live representation, destination semantic role and checked byte extent. Sampler bindings have their own type/layout/lifetime. Driver software maxima must not be publicized as a complete physical USSE bank map. Refer to [USSE compiler](usse.md), [PDS transport](pds.md) and [native encoder engineering](native-encoders.md) for these linked boundaries.
+
 [Source reference](https://docs.imgtec.com/starter-guides/powervr-architecture/html/topics/tile-based-deferred-rendering-index.html) · [Implementation and evidence](usse.md) · [Interactive hardware atlas](assets/hardware/index.html)
 
 These entries describe operation-level contracts. The API and general architecture are documented separately from the bounded Vitrail implementation and actual SGX535 evidence. Hardware register/command bits are included only when already independently established; a software state name is not itself a hardware register.
