@@ -8,9 +8,11 @@ Most of the development is done on my Samsung Galaxy Tab S7, and hardware testin
 
 ## Current status
 
-**This repository is very (and I mean VERY) outdated.**
+**reMESA Vitrail Beta 1.0 — graphics source review (25 December 2026).**
 
-The actual development is further ahead than what you'll find here. This branch now contains reviewable selections for 3D, kernel ownership, UAPI and video, plus the DDK architecture and guides. They are not the full runtime or a standalone build.
+This branch contains the Beta 1.0 3D/2D source review, kernel ownership and UAPI selections, video review material, and the DDK. The private development runtime remains further ahead. This is a source release for developers, not a standalone installable driver. The remaining native command producers need source review.
+
+The overall chipset code (hibernation, suspension, etc.) will be published tomorrow! (Planned for 26 December 2026, subject to validation.)
 
 Hardware-accelerated 2D copies, advanced 3D rendering, H.264 decoding and Overlay2 video presentation have already been demonstrated on real hardware.
 
@@ -24,6 +26,10 @@ The driver is still under development and isn't ready for everyday use yet👀.
 I'm also researching other PowerVR SGX GPUs, including the SGX544
 
 ## Documentation
+
+- [Beta 1.0 3D implementation, part by part](vitrail-3D/beta-core/README.md)
+- [Beta 1.0 2D implementation and command reference](vitrail-2d/beta-core/README.md)
+- [Vitrail hardware datasheets and errata](vitrail_ddk/beta-1/README.md)
 
 - [Build and integration status](BUILD.md)
 - [Testing and qualification](TESTING.md)
