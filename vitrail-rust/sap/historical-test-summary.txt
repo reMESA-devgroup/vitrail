@@ -1,0 +1,11 @@
+SAP parity: PASS (5103685 assertions, 64-bit unsigned long)
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `mmx`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = help: consider filing a feature request
+
+warning: 1 warning emitted
+
+  Class:                             ELF32
+  Machine:                           Intel 80386
+SAP parity: PASS (5103685 assertions, 32-bit unsigned long)

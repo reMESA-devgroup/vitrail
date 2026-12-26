@@ -1,0 +1,4 @@
+PASS: 524288 C/Rust route comparisons; packed4 eligibility 12096 cases
+route-screen.o: ELF 32-bit LSB relocatable, Intel i386, version 1 (SYSV), not stripped
+route-i386.o:   ELF 32-bit LSB relocatable, Intel i386, version 1 (SYSV), not stripped
+PASS: 524288 C/Rust route comparisons; packed4 eligibility 12096 cases
