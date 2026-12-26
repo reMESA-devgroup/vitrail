@@ -8,7 +8,7 @@ I put this document together so people can see where the research came from, wha
 > **Project:** [reMESA](https://github.com/reMESA-devgroup/reMESA)  
 > **Primary target:** PowerVR SGX535, Intel Poulsbo, revision 121  
 > **Reference device:** Dell Inspiron Mini 12 (Intel Atom Z520)  
-> **Document date:** 2026-11-17
+> **Document date:** 2026-11-17 (updated 2026-12-26)
 
 > For the video decoder and Gallium integration, start with [reMESA MSVDX video provenance](docs/msvdx-provenance.md).
 
@@ -33,6 +33,20 @@ Here is what I try to do when working on the driver:
 7. Record questions for which the cited evidence does not establish an answer.
 
 These are the rules I try to follow. I cannot certify every old development session.
+
+### Current 3D research references — 26 December 2026
+
+The current SGX535 development records the following references, as identified by the project author. This is the current research scope, distinct from the historical inventory below.
+
+| Reference | Role |
+|---|---|
+| Cisco Cius firmware | Historical binary and retained symbol/debug-metadata research for SGX535. See the package identification below. |
+| Intel EMGD (disassembly only) | The author reports using disassembly, rather than decompilation, for the current EMGD research. This is an analysis reference, not a source-code dependency; the earlier mirror inventory remains a historical record. |
+| reMESA USSE Disassembler | The project's USSE research tooling. The documented SDK-backed variant invokes the original vendor decoder through a shim; this variant is not an independently implemented open-source decoder (see §5). |
+| Garnet Public Disassembler ([sgx540-reversing](https://codeberg.org/Garnet/sgx540-reversing)) | Public historical research tooling and decoder-invocation reference. The specific repository revision, attribution and licensing caveats are recorded in §5. |
+| Previously documented open sources | Retain the applicable, independently verified public-source references, revision pins and original licenses from the historical inventory (§3, §12–14). These include Linux DRM/GMA500, the historical Poulsbo kernel, appropriately licensed TI kernel DDK files and Mesa's public interfaces. The separate PSB Video source references are recorded in [MSVDX-PROVENANCE.md](MSVDX-PROVENANCE.md). |
+
+The project author distinguishes the current 3D work from earlier development, which included decompilation. The current reference list does not retroactively establish the origin of all existing implementation files. Disassembly, symbol inspection, decoder outputs, independently written tooling and licensed source code are different kinds of evidence. No permission to redistribute proprietary binaries, extracted implementations or unlicensed third-party code is implied. Existing research records and original notices remain in place; file-level provenance and hardware qualification remain separate review requirements.
 
 ### Recent firmware-package research — 26 December 2026
 
