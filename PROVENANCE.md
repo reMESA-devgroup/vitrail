@@ -1,5 +1,7 @@
 # Vitrail — Source provenance and reverse engineering
 
+**I DEVELOPED THE NEW REMESA 3D IMPLEMENTATION WITHOUT DECOMPILATION OR INCORPORATING IMPLEMENTATION CODE FROM OTHER PROJECTS. I USED REMESA'S OWN IMPLEMENTATION. THIS APPLIES TO THE NEW 3D IMPLEMENTATION, NOT THE HISTORICAL REVISIONS OR THE UNDERLYING OPEN-SOURCE MESA AND LINUX INFRASTRUCTURE.**
+
 (This took a hell of a long time to finish)
 
 I put this document together so people can see where the research came from, what I actually used, and what still needs to be checked. There is a lot of old PowerVR stuff here, and finding it was only half the job.
@@ -36,17 +38,17 @@ These are the rules I try to follow. I cannot certify every old development sess
 
 ### Current 3D research references — 26 December 2026
 
-The current SGX535 development records the following references, as identified by the project author. This is the current research scope, distinct from the historical inventory below.
+For the current SGX535 development, I used the following research references. This is the current research scope, distinct from the historical inventory below.
 
 | Reference | Role |
 |---|---|
 | Cisco Cius firmware | Historical binary and retained symbol/debug-metadata research for SGX535. See the package identification below. |
-| Intel EMGD (disassembly only) | The author reports using disassembly, rather than decompilation, for the current EMGD research. This is an analysis reference, not a source-code dependency; the earlier mirror inventory remains a historical record. |
+| Intel EMGD (disassembly only) | I used disassembly, rather than decompilation, for the current EMGD research. This is an analysis reference, not a source-code dependency; the earlier mirror inventory remains a historical record. |
 | reMESA USSE Disassembler | The project's USSE research tooling. The documented SDK-backed variant invokes the original vendor decoder through a shim; this variant is not an independently implemented open-source decoder (see §5). |
 | Garnet Public Disassembler ([sgx540-reversing](https://codeberg.org/Garnet/sgx540-reversing)) | Public historical research tooling and decoder-invocation reference. The specific repository revision, attribution and licensing caveats are recorded in §5. |
 | Previously documented open sources | Retain the applicable, independently verified public-source references, revision pins and original licenses from the historical inventory (§3, §12–14). These include Linux DRM/GMA500, the historical Poulsbo kernel, appropriately licensed TI kernel DDK files and Mesa's public interfaces. The separate PSB Video source references are recorded in [MSVDX-PROVENANCE.md](MSVDX-PROVENANCE.md). |
 
-The project author distinguishes the current 3D work from earlier development, which included decompilation. The current reference list does not retroactively establish the origin of all existing implementation files. Disassembly, symbol inspection, decoder outputs, independently written tooling and licensed source code are different kinds of evidence. No permission to redistribute proprietary binaries, extracted implementations or unlicensed third-party code is implied. Existing research records and original notices remain in place; file-level provenance and hardware qualification remain separate review requirements.
+I developed the new reMESA 3D implementation without decompilation or incorporation of implementation code from other projects, using reMESA's own implementation. This statement distinguishes the current 3D work from earlier development, which included decompilation; it does not exclude the separately identified open-source Mesa and Linux infrastructure. The current reference list does not retroactively establish the origin of all existing implementation files. Disassembly, symbol inspection, decoder outputs, independently written tooling and licensed source code are different kinds of evidence. No permission to redistribute proprietary binaries, extracted implementations or unlicensed third-party code is implied. Existing research records and original notices remain in place; file-level provenance and hardware qualification remain separate review requirements.
 
 ### Recent firmware-package research — 26 December 2026
 
@@ -58,7 +60,7 @@ The recent Cisco archive investigations used three release families. These are h
 | `cmterm-s52010ce9_15_3_18.k3.cop.sgn` (s52010 release) | Historical TI81xx and OMAP graphics stacks; identification of distinct SGX generations and kernel/library metadata. | Device-to-core identification remains qualified where not independently verified; do not assume SGX535 compatibility. |
 | `cmterm-s52040ce9_15_8_12.k3.cop.sgn` and `cmterm-s52040ce9_15_8_12.k4.cop.sha512` (s52040 release) | SGX544 rev112-related kernel, graphics libraries and compiler symbol/debug metadata from the DX70/DX80 research. | Two container variants of one release family, not two independent sources; neither byte identity nor execution on the target device is asserted here. SGX544 research is separate from SGX535 qualification. |
 
-The project author's account is that the new archive-derived observations in this batch came from these Cisco packages and independent Vitrail investigations. This is a statement about the recent research batch, not a retrospective certification of the entire development history. Existing citations, historical records, copyright notices and source-specific attribution remain in effect.
+The new archive-derived observations in this batch came from these Cisco packages and independent Vitrail investigations. This is a statement about the recent research batch, not a retrospective certification of the entire development history. Existing citations, historical records, copyright notices and source-specific attribution remain in effect.
 
 These observations must remain separate from implementation provenance. Publicly licensed material used in code must be identified by its own exact source, revision, file and license. For example, the historical MSVDX table correspondence was checked against the separately licensed [AOSP PSB Video H.264 source](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/mrst/psb_H264.c). Matching data in a closed binary is correspondence evidence, not permission to copy the binary implementation. New Vitrail compiler and driver work must be reviewed against its own implementation contracts; offline inspection, host tests, emulation and physical SGX execution are distinct evidence classes. No proprietary firmware, binary, or extracted vendor implementation is redistributed by this update.
 
