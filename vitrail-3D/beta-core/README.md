@@ -14,6 +14,7 @@
 8. [2D engine and command records](../../vitrail-2d/beta-core/README.md)
 9. [Capability and errata datasheet](../../vitrail_ddk/beta-1/CAPABILITIES-ERRATA.md)
 10. [Public register event decoder](regs/README.md) and [native contract boundary](docs/07-native-contract-boundary.md)
+11. [FIRE #3 RGB physical replay fixture](fixtures/fire3-rgb-0011/README.md) — original test source, historical framebuffer, inputs and offline verifier.
 
 The prior [independent driver handbook](../BUILDING-AN-SGX-DRIVER.md) and [DDK](../../vitrail_ddk/README.md) provide further context.
 
