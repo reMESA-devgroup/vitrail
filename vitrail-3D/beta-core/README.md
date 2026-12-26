@@ -16,6 +16,7 @@
 10. [Public register event decoder](regs/README.md) and [native contract boundary](docs/07-native-contract-boundary.md)
 11. [FIRE #3 RGB physical replay fixture](fixtures/fire3-rgb-0011/README.md) — original test source, historical framebuffer, inputs and offline verifier.
 12. [R237–R241 NIR candidate normalization](compiler-candidate/README.md) — portable Mesa NIR helper and structural smoke test, not a native encoder.
+13. [Historical PDS/USE relocation arithmetic](native-relocation/README.md) — checked native address and bitfield building block, pinned public GPLv2 references.
 
 The prior [independent driver handbook](../BUILDING-AN-SGX-DRIVER.md) and [DDK](../../vitrail_ddk/README.md) provide further context.
 

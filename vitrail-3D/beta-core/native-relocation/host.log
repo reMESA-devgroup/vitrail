@@ -1,0 +1,3 @@
+PDS boundaries PASS
+USE windows PASS
+PASS: 131072 PDS cases, 131072 USE cases, 65536 relocation words
