@@ -1,0 +1,2 @@
+8192 pages: table=33554432 parameter=33554432 combined=67108864 bytes
+PASS: 65536 sizing cases, 16 reload combinations and refusal checks
