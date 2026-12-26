@@ -1,0 +1,3 @@
+limit=8 direct_mask=0xf unresolved=0
+limit=2 direct_mask=0 unresolved=1
+PASS: declared-slot expansion and bound refusal
