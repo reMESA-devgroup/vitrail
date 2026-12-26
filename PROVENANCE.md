@@ -34,6 +34,26 @@ Here is what I try to do when working on the driver:
 
 These are the rules I try to follow. I cannot certify every old development session.
 
+### Recent firmware-package research — 26 December 2026
+
+The recent Cisco archive investigations used three release families. These are historical binary research inputs, not open-source dependencies or a grant of redistribution rights. In particular, the presence of DWARF or a symbol table does not make the corresponding vendor implementation open source.
+
+| Package / release | Research scope | Evidence boundary |
+|---|---|---|
+| `cmterm-cius.9-2-2-49.cop.sgn` (Cisco Cius 9.2-2-49) | SGX535 graphics and video stack; symbols and debug metadata provide context for the TA/ISP handoff, PDS, render-target and shader/texture structures. | Historical SGX535 research, not a source-code license or independent execution of the Cius stack. |
+| `cmterm-s52010ce9_15_3_18.k3.cop.sgn` (s52010 release) | Historical TI81xx and OMAP graphics stacks; identification of distinct SGX generations and kernel/library metadata. | Device-to-core identification remains qualified where not independently verified; do not assume SGX535 compatibility. |
+| `cmterm-s52040ce9_15_8_12.k3.cop.sgn` and `cmterm-s52040ce9_15_8_12.k4.cop.sha512` (s52040 release) | SGX544 rev112-related kernel, graphics libraries and compiler symbol/debug metadata from the DX70/DX80 research. | Two container variants of one release family, not two independent sources; neither byte identity nor execution on the target device is asserted here. SGX544 research is separate from SGX535 qualification. |
+
+The project author's account is that the new archive-derived observations in this batch came from these Cisco packages and independent Vitrail investigations. This is a statement about the recent research batch, not a retrospective certification of the entire development history. Existing citations, historical records, copyright notices and source-specific attribution remain in effect.
+
+These observations must remain separate from implementation provenance. Publicly licensed material used in code must be identified by its own exact source, revision, file and license. For example, the historical MSVDX table correspondence was checked against the separately licensed [AOSP PSB Video H.264 source](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/mrst/psb_H264.c). Matching data in a closed binary is correspondence evidence, not permission to copy the binary implementation. New Vitrail compiler and driver work must be reviewed against its own implementation contracts; offline inspection, host tests, emulation and physical SGX execution are distinct evidence classes. No proprietary firmware, binary, or extracted vendor implementation is redistributed by this update.
+
+### Unverified mirrors and replacement sources
+
+A mirror with uncertain authenticity, licensing or provenance may be removed from active technical references and replaced by an equivalent, verifiable example from an appropriately licensed public source. Prefer the original upstream repository or official release archive, with an exact revision, path, license and, when available, a hash. Examples include publicly licensed Linux DRM/GMA500 sources and AOSP PSB Video sources, subject to file-level review.
+
+For each replacement, record the old reference, the new reference, the reason for replacement and the evidence that the relevant behavior is equivalent. Quarantine unresolved material from implementation and publication. Do not erase the historical research record, mandatory attribution or copyright notices, and do not treat a reference replacement as proof of independent origin for previously written code. If no suitable independent source or verified experiment exists, leave the corresponding claim unresolved.
+
 ### Classification vocabulary
 
 | Class | Meaning |
