@@ -1,0 +1,11 @@
+Exact GLSL ES 1.00 inputs (as embedded in sgx-api-fixture.c):
+VS:
+attribute vec2 p;attribute vec2 t;varying vec2 uv;void main(){uv=t;gl_Position=vec4(p,0.0,1.0);}
+FS:
+precision mediump float;varying vec2 uv;uniform sampler2D tex;void main(){gl_FragColor=texture2D(tex,uv);}
+
+Attribute 0, p (xy), attribute 1, t (uv), interleaved FLOAT32:
+(-1,-1,0,0), (1,-1,1,0), (1,1,1,1), (-1,1,0,1)
+Indices UNSIGNED_SHORT: 0,1,2,0,2,3
+2x2 RGBA8 source texture, first row bottom: red, green; second row: blue, yellow; alpha 255.
+Filter NEAREST, CLAMP_TO_EDGE. FBO color RGBA, 16x16, viewport (0,0,16,16). Dither/blend/depth disabled. Magenta clear, indexed two triangles. glFinish then glReadPixels RGBA/UNSIGNED_BYTE. No platform-specific command streams.
