@@ -12,7 +12,7 @@ Most of the development is done on my Samsung Galaxy Tab S7, and hardware testin
 
 This branch contains the Beta 1.0 3D/2D source review, kernel ownership and UAPI selections, video review material, and the DDK. The private development runtime remains further ahead. This is a source release for developers, not a standalone installable driver. The remaining native command producers need source review.
 
-Phantom is coming.... with 3
+The PhantomX is coming.... with 3
 
 Hardware-accelerated 2D copies, advanced 3D rendering, H.264 decoding and Overlay2 video presentation have already been demonstrated on real hardware.
 
@@ -51,12 +51,13 @@ I'm also researching other PowerVR SGX GPUs, including the SGX544
 
 ## Special thanks
 
-- **ENO7Z (My tester)**
+- **Betonchero (My tester SGX544MP)**
+- **ENO7Z (My tester GMA500)**
 - **Simon Fenney (Imagination Technologies)**
 - **Javi (Imagination Technologies)**
 
 And everyone who has helped, tested or shown interest in this project. I really appreciate it!
 
-If you own a GMA 500 device and want to help with testing, feel free to open an issue.
+If you own a GMA 500 and SGX544 device and want to help with testing, feel free to open an issue.
 
 Made in Brazil 🇧🇷
