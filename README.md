@@ -12,7 +12,7 @@ Most of the development is done on my Samsung Galaxy Tab S7, and hardware testin
 
 This branch contains the Beta 1.0 3D/2D source review, kernel ownership and UAPI selections, video review material, and the DDK. The private development runtime remains further ahead. This is a source release for developers, not a standalone installable driver. The remaining native command producers need source review.
 
-Phantom is comming
+Phantom is coming.... with 3
 
 Hardware-accelerated 2D copies, advanced 3D rendering, H.264 decoding and Overlay2 video presentation have already been demonstrated on real hardware.
 
